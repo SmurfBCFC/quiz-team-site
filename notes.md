@@ -1,217 +1,87 @@
-# Building and Deploying THE BIG FACT HUNT
+# How THE BIG FACT HUNT was built and deployed
 
-This guide explains how the site is structured, how to run its checks, and how
-to deploy it. It describes the current repository setup; Vercel's connection to
-GitHub is managed in the Vercel dashboard and is not stored in this repository.
-This guide is also available from the homepage at `/notes`.
+THE BIG FACT HUNT is the website of The Big Fact Hunt, our pub quiz team, where
+we keep our scores. This page explains, in plain terms, how the site is put together and
+how a change gets from an idea to the live site.
 
-## 1. Prepare your tools
+## What the site does
 
-Install Node.js 22.23.4 or newer and npm. The required Node version is recorded
-in `package.json`.
+- The **home page** shows the latest quiz night: where we played, the date, our
+  score and where we finished.
+- The **results archive** at `/results` lists every quiz night, with all-time
+  stats such as wins, podium finishes and average score. You can filter the
+  nights by venue, year and finish, sort them, and share a link to exactly
+  what you're looking at.
+- The **Monopoly board** at `/monopoly` is a reference for questions about the
+  UK board, with a quiz mode for practice.
 
-Install the project's dependencies from the repository root:
+## What it's built with
 
-```sh
-npm ci
-```
+The site is made with [Astro](https://astro.build), which turns the site's
+source into plain web pages before anyone visits. There's no server working
+out each page on demand and no database, so pages load quickly and there is
+very little that can break.
 
-The site uses Astro for page generation, Tailwind CSS for styling, and Playwright
-for browser-based tests.
+The look comes from [Tailwind CSS](https://tailwindcss.com), and the code is
+written in TypeScript, which catches many mistakes before the site is built.
 
-## 2. Run the site locally
+Almost everything works without JavaScript. Only the results filters and the
+Monopoly quiz mode use a small script, and without it the results page still
+lists every night.
 
-Start Astro's development server from the repository root:
+## Where the scores live
 
-```sh
-npx astro dev --background
-```
+Each quiz night is one small file in the project, and so is each venue. A
+night's file holds the date, the venue, our score out of the maximum, where we
+finished out of how many teams, and, if we want, the round scores and a note
+about the night.
 
-Open the local address reported by Astro (normally `http://localhost:4321`).
-The main page is at `/`, the results archive is at `/results`, and the UK
-Monopoly board is at `/monopoly`.
+On the day of a quiz we can add the night with just the date and venue. The
+site then shows it as **Score pending**, and we fill in the score once the
+quiz is over.
 
-## 3. Understand the shared layout and styling
+Every file is checked when the site is built. If a score is higher than the
+maximum, we finish 15th out of 14 teams, or a night names a venue that doesn't
+exist, the build stops and the mistake never reaches the live site.
 
-`src/layouts/Layout.astro` provides the document shell, page title, navigation,
-and shared content width. Individual pages use this layout so the header and
-navigation stay consistent.
+## How it's checked
 
-Tailwind is enabled as a Vite plugin in `astro.config.mjs`. The global stylesheet
-`src/styles/global.css` imports Tailwind, and the pages use Tailwind utility
-classes for their layout, spacing, colors, and responsive styles.
+Two sets of automated tests run before any change goes live:
 
-## 4. Add and display quiz results
+- **Unit tests** check the rules behind the numbers: how scores are compared,
+  what counts as a win or a podium finish, and how filters and sorting behave.
+- **Browser tests** open the real pages in Chrome, Firefox and Safari, and on
+  two phone sizes, then click through them as a visitor would.
 
-Quiz data lives in two content collections, defined and validated in
-`src/content.config.ts`:
+The browser tests use a set of made-up quiz nights rather than our real
+results, so they check the same things however many real nights we've played.
 
-- **Venues** are JSON files under `src/content/venues/`. The filename is the
-  venue's slug, for example `the-local-taproom.json` containing
-  `{ "name": "The Local Taproom" }`. An optional `town` can be added.
-- **Results** are JSON files under `src/content/results/`, one per quiz night.
-  Name each file after the date and venue, for example
-  `src/content/results/2026-12-14-the-red-lion.json`:
+## How it goes live
 
-```json
-{
-  "date": "2026-12-14",
-  "venue": "the-red-lion",
-  "score": 38.5,
-  "maxScore": 50,
-  "position": 3,
-  "totalTeams": 12
-}
-```
+The project lives on GitHub at
+[github.com/SmurfBCFC/quiz-team-site](https://github.com/SmurfBCFC/quiz-team-site),
+and the site is hosted by [Vercel](https://vercel.com) at
+[quiz-team-site.vercel.app](https://quiz-team-site.vercel.app).
 
-Both folders start empty, with a `.gitkeep` file so Git keeps them; until the
-first result is added, the site shows "No quiz results logged yet.". Complete
-examples, using every optional field, are in `tests/fixtures/content/`.
+A change, such as a new quiz night, goes live in four steps:
 
-To add a quiz before the score is in, give only `date` and `venue`. The
-result is **pending**: the site shows "Score pending" and leaves it out of the
-stats. Add `score`, `maxScore`, `position` and `totalTeams` to the same file
-afterwards; the build fails if only some of the four are given.
+1. The change is made on a separate branch, so the live site isn't touched.
+2. A pull request on GitHub proposes it. GitHub Actions builds the site and
+   runs the tests, and Vercel publishes a preview copy of the site to look at.
+3. When the tests pass and the preview looks right, the pull request is merged
+   into the main branch.
+4. Vercel sees the change on the main branch, builds the site again, and
+   publishes it. This usually takes a minute or two.
 
-`venue` is the slug of a venue file, so a result at a new venue needs its venue
-file first. Scores may include half points (`41.5`). The optional fields are:
+If something goes wrong, the change can be reverted the same way and the
+previous version goes back up.
 
-- `tied`: `true` when the finish was shared ("joint 2nd", shown as `=2nd`).
-- `rounds`: a list of `{ "name", "score", "max" }`. Round scores need not add
-  up to the total, because of jokers and bonuses.
-- `bestRound`: the round to highlight. When omitted, the best round is worked
-  out from `rounds`.
-- `notes`: free text about the night.
+## Want the details?
 
-The build fails when an entry breaks the rules: a position above `totalTeams`,
-a score above `maxScore`, a round score above its max, a repeated round name, a
-score that isn't a whole or half number, only some of the four score and
-finish fields, rounds on a pending result, or a venue slug with no venue file.
-Pages load results through `loadResults()` in `src/lib/loadResults.ts`, which
-attaches each venue and sorts newest first.
-
-The home page (`src/pages/index.astro`) uses `loadResults()` to display the
-newest result. This keeps result data out of the page template. Terms such as
-*podium* and *best round* are defined in `GLOSSARY.md`, and the reasons behind
-these rules are recorded in `docs/adr/`.
-
-## 5. Add a page or feature
-
-Astro maps files in `src/pages/` to routes:
-
-- `src/pages/index.astro` creates `/`.
-- `src/pages/results.astro` creates `/results`, the archive of every quiz night.
-  Each night is drawn by `src/components/ResultCard.astro`. A small script,
-  `src/scripts/resultsArchive.ts`, filters and sorts the nights in the browser
-  and keeps the choices in the URL (for example
-  `/results?venue=the-local-taproom&sort=score`), so a view can be shared.
-  Without JavaScript the page still lists every night, newest first.
-- `src/pages/monopoly.astro` creates `/monopoly`.
-
-The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
-Its small client-side script powers the colour filters and Quiz Mode; the rest
-of each page is rendered by Astro.
-
-For another page, add an `.astro` file under `src/pages/` and use the shared
-layout. Keep reusable site-wide layout in `src/layouts/`, structured quiz data
-in the content collection, and page-specific data or logic near the feature
-that uses it.
-
-## 6. Build and test before deploying
-
-Build the static site:
-
-```sh
-npm run build
-```
-
-Astro writes the production site to `dist/`. Preview that build locally with:
-
-```sh
-npm run preview
-```
-
-Unit tests use Vitest. They live next to the code they test (`*.test.ts` in
-`src/`) and cover the shared results logic in `src/lib/results.ts` and the
-validation rules in `src/content.config.ts`. Run them with:
-
-```sh
-npm test
-```
-
-Browser tests are in `tests/` and are configured by `playwright.config.ts`.
-Playwright builds the site and starts an Astro preview server for the tests.
-Run the full configured browser suite with:
-
-```sh
-npx playwright test
-```
-
-The tests cover the homepage, the results archive and the interactive Monopoly
-page, in three
-desktop browsers and on two phone sizes (Pixel 7 and iPhone 14). To run only
-Chromium and the Pixel 7, as CI does:
-
-```sh
-npx playwright test --project=chromium --project=mobile-chrome
-```
-
-Browser tests run against fixture data in `tests/fixtures/content/`, not the
-real results, so they can check filtering and sorting against known entries.
-Playwright sets `QUIZ_CONTENT_DIR=./tests/fixtures/content` for its build.
-That build gets its own cache and output folder under
-`node_modules/.astro-fixtures/`, so it never mixes with the real site in
-`dist/`. The tests therefore pass whether or not any real results exist.
-
-To look at the fixture site yourself:
-
-```sh
-QUIZ_CONTENT_DIR=./tests/fixtures/content npm run build
-QUIZ_CONTENT_DIR=./tests/fixtures/content npm run preview
-```
-
-The Playwright server command passes `--ignore-lock` to `astro preview`.
-When Astro detects that an AI agent is running it, `preview` otherwise moves
-to the background, and Playwright reports that the server exited early.
-
-If needed, install the browser binaries locally with:
-
-```sh
-npx playwright install
-```
-
-## 7. Let GitHub Actions check changes
-
-The workflow is `.github/workflows/ci.yml`. GitHub Actions runs it for pushes
-and pull requests targeting `main`. It installs dependencies, installs
-Chromium, builds the site, and runs the Chromium Playwright tests. It also
-uploads a Playwright HTML report artifact, retained for seven days.
-
-Keep the workflow inside `.github/workflows/`; GitHub does not discover Actions
-workflows in a plain `github/workflows/` directory.
-
-## 8. Deploy through Vercel
-
-This is a static Astro site, so it does not need a Vercel adapter or a custom
-`vercel.json` for a standard deployment.
-
-1. Push the project to its GitHub repository.
-2. In Vercel, import that GitHub repository as a new project and authorize
-   access if prompted.
-3. Let Vercel detect Astro. Check that the production branch is `main` and the
-   build command is `npm run build`; Astro's build output is `dist/`.
-4. Deploy the project. Vercel will provide a deployment URL.
-5. After the Git integration is connected, pushes to `main` create production
-   deployments. Other branches and pull requests can receive preview
-   deployments.
-
-The Vercel project connection, production domain, and any environment variables
-are managed in Vercel, not in this repository. Check the Vercel dashboard to
-confirm those settings for the live site.
-
-## 9. Update the live site
-
-To publish a change, edit the relevant page, layout, style, or data file; run
-the build and tests; then commit and push the change to GitHub. Once the CI
-workflow passes, merging or pushing to `main` triggers Vercel's production
-deployment when the repository is connected.
+The hands-on guide, with every command for running, testing and deploying the
+site, is in
+[docs/maintaining.md](https://github.com/SmurfBCFC/quiz-team-site/blob/main/docs/maintaining.md).
+The terms the site uses, such as *podium* and *best round*, are defined in
+[GLOSSARY.md](https://github.com/SmurfBCFC/quiz-team-site/blob/main/GLOSSARY.md),
+and the reasons behind its main decisions are recorded in
+[docs/adr](https://github.com/SmurfBCFC/quiz-team-site/tree/main/docs/adr).
