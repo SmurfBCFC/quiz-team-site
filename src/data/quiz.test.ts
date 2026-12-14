@@ -3,10 +3,12 @@ import { allQuestions, type QuizRound } from './quiz';
 import { CHRISTMAS_QUIZ } from './christmasQuiz';
 import { GENERAL_KNOWLEDGE_QUIZ } from './generalKnowledgeQuiz';
 import { NEWS_WEEK } from './newsQuiz';
+import { DAVID_ESSEX_QUIZ } from './davidEssexQuiz';
 
 const quizzes: [name: string, rounds: readonly QuizRound[], roundCount: number, perRound: number][] = [
   ['CHRISTMAS_QUIZ', CHRISTMAS_QUIZ, 10, 20],
   ['GENERAL_KNOWLEDGE_QUIZ', GENERAL_KNOWLEDGE_QUIZ, 10, 10],
+  ['DAVID_ESSEX_QUIZ', DAVID_ESSEX_QUIZ, 3, 10],
   ['NEWS_WEEK.rounds', NEWS_WEEK.rounds, 1, 10],
 ];
 
