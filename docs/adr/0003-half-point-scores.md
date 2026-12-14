@@ -5,8 +5,8 @@ Status: Accepted
 
 ## Context
 
-The schema required whole-number scores, but pub quizzes award half marks: the
-team's debut was lost by half a point. A half-point result could not be
+The schema required whole-number scores, but pub quizzes often award half
+marks, for example for a half-right answer. A half-point result could not be
 recorded.
 
 Options considered: any non-negative number, multiples of 0.5 only, or whole
