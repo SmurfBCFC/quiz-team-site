@@ -43,6 +43,15 @@ Tailwind is enabled as a Vite plugin in `astro.config.mjs`. The global styleshee
 `src/styles/global.css` imports Tailwind, and the pages use Tailwind utility
 classes for their layout, spacing, colors, and responsive styles.
 
+The site's colours come from two theme scales defined in `src/styles/global.css`:
+`base` for backgrounds, borders and text, and `accent` for highlights such as
+the site name, scores and links. Use classes such as `bg-base-900` and
+`text-accent-400`, not Tailwind's built-in colours, so the theme stays in one
+place. To change the theme, edit the values in `global.css`, keeping each
+shade's lightness close to the current one so text contrast stays readable.
+The Monopoly property colours in `src/data/ukMonopolyBoard.ts` match the real
+board and are not part of the theme.
+
 ## 4. Add and display quiz results
 
 Quiz data lives in two content collections, defined and validated in
@@ -109,6 +118,11 @@ Astro maps files in `src/pages/` to routes:
   `/results?venue=the-local-taproom&sort=score`), so a view can be shared.
   Without JavaScript the page still lists every night, newest first.
 - `src/pages/monopoly.astro` creates `/monopoly`.
+- `src/pages/christmas-quiz.astro` creates `/christmas-quiz`: 200 Christmas
+  questions in 10 rounds of 20. The questions and answers are in
+  `src/data/christmasQuiz.ts`; `src/data/christmasQuiz.test.ts` checks there
+  are 20 per round and no repeats, so update it if the round sizes change. Each
+  answer is in a `<details>` element, so the page needs no JavaScript.
 
 The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
 Its small client-side script powers the colour filters and Quiz Mode; the rest

@@ -14,33 +14,33 @@ const bestRound = latest && deriveBestRound(latest.data);
     <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
       The Big Fact Hunt
     </h1>
-    <p class="mt-4 max-w-2xl text-lg text-slate-300">
+    <p class="mt-4 max-w-2xl text-lg text-base-300">
       Weekly pub quiz contenders. Built with Astro, TypeScript, Tailwind CSS,
       and automated with Playwright.
     </p>
     <a
       href="/notes"
-      class="mt-4 inline-block text-sm font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300"
+      class="mt-4 inline-block text-sm font-semibold text-accent-400 underline underline-offset-4 hover:text-accent-300"
     >
       How this site was built and deployed
     </a>
   </section>
 
   <section id="results" aria-labelledby="latest-heading">
-    <h2 id="latest-heading" class="mb-4 text-xl font-semibold text-slate-200">
+    <h2 id="latest-heading" class="mb-4 text-xl font-semibold text-base-200">
       Latest Fixture
     </h2>
 
     {latest ? (
       <article
         data-testid="latest-score-card"
-        class="rounded-xl border border-slate-800 bg-slate-900 p-6 shadow-sm"
+        class="rounded-xl border border-base-800 bg-base-900 p-6 shadow-sm"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h3 class="text-2xl font-bold text-white">{latest.venue.data.name}</h3>
           <time
             datetime={latest.data.date.toISOString()}
-            class="text-sm text-slate-400"
+            class="text-sm text-base-400"
           >
             {formatDate(latest.data.date)}
           </time>
@@ -48,28 +48,28 @@ const bestRound = latest && deriveBestRound(latest.data);
 
         {outcome ? (
           <dl class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <div class="rounded-lg bg-slate-950/60 p-4">
-              <dt class="text-xs uppercase tracking-wider text-slate-400">Score</dt>
-              <dd class="mt-1 text-2xl font-bold text-amber-400">
+            <div class="rounded-lg bg-base-950/60 p-4">
+              <dt class="text-xs uppercase tracking-wider text-base-400">Score</dt>
+              <dd class="mt-1 text-2xl font-bold text-accent-400">
                 {formatScore(outcome.score)} / {outcome.maxScore}
               </dd>
             </div>
-            <div class="rounded-lg bg-slate-950/60 p-4">
-              <dt class="text-xs uppercase tracking-wider text-slate-400">Finish</dt>
+            <div class="rounded-lg bg-base-950/60 p-4">
+              <dt class="text-xs uppercase tracking-wider text-base-400">Finish</dt>
               <dd class="mt-1 text-2xl font-bold text-white">
                 <span aria-hidden="true">{finish!.text}</span>
                 <span class="sr-only">{finish!.label}</span>{' '}
-                <span class="text-sm font-normal text-slate-400">
+                <span class="text-sm font-normal text-base-400">
                   of {outcome.totalTeams}
                 </span>
               </dd>
             </div>
             {bestRound && (
-              <div class="col-span-2 rounded-lg bg-slate-950/60 p-4 sm:col-span-1">
-                <dt class="text-xs uppercase tracking-wider text-slate-400">
+              <div class="col-span-2 rounded-lg bg-base-950/60 p-4 sm:col-span-1">
+                <dt class="text-xs uppercase tracking-wider text-base-400">
                   Best Round
                 </dt>
-                <dd class="mt-1 text-base font-medium text-slate-200">
+                <dd class="mt-1 text-base font-medium text-base-200">
                   {bestRound}
                 </dd>
               </div>
@@ -78,24 +78,24 @@ const bestRound = latest && deriveBestRound(latest.data);
         ) : (
           <p
             data-testid="score-pending"
-            class="mt-6 rounded-lg bg-slate-950/60 p-4 text-lg font-medium text-slate-300"
+            class="mt-6 rounded-lg bg-base-950/60 p-4 text-lg font-medium text-base-300"
           >
             Score pending
           </p>
         )}
 
         {latest.data.notes && (
-          <p class="mt-4 text-sm text-slate-300">{latest.data.notes}</p>
+          <p class="mt-4 text-sm text-base-300">{latest.data.notes}</p>
         )}
       </article>
     ) : (
-      <p class="text-slate-400">No quiz results logged yet.</p>
+      <p class="text-base-400">No quiz results logged yet.</p>
     )}
 
     {latest && (
       <a
         href="/results"
-        class="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300"
+        class="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent-400 underline underline-offset-4 hover:text-accent-300"
       >
         See all results <span aria-hidden="true">&nbsp;→</span>
       </a>

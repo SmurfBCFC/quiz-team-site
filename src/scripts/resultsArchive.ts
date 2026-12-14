@@ -153,7 +153,7 @@ function render(cards: Card[], list: HTMLElement, status: HTMLElement, query: Ar
       Object.assign(document.createElement('a'), {
         href: '/results',
         textContent: 'Clear filters',
-        className: 'font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300',
+        className: 'font-semibold text-accent-400 underline underline-offset-4 hover:text-accent-300',
       })
     );
   } else {

@@ -21,8 +21,8 @@ const venueOptions = [
 const yearOptions = distinctYears(results.map((r) => r.facts));
 
 const selectClass =
-  'min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40';
-const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
+  'min-h-11 w-full rounded-lg border border-base-700 bg-base-950 px-3 text-sm text-base-100 focus:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/40';
+const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-base-400';
 ---
 
 <Layout title="Results Archive | THE BIG FACT HUNT">
@@ -30,7 +30,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
     <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
       Results Archive
     </h1>
-    <p class="mt-4 max-w-2xl text-lg text-slate-300">
+    <p class="mt-4 max-w-2xl text-lg text-base-300">
       Every quiz night we've played: scores, finishes and the rounds that made
       the difference.
     </p>
@@ -40,7 +40,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
     <>
       {summary && (
         <section aria-labelledby="all-time-heading" class="mb-10">
-          <h2 id="all-time-heading" class="mb-4 text-xl font-semibold text-slate-200">
+          <h2 id="all-time-heading" class="mb-4 text-xl font-semibold text-base-200">
             All-time
           </h2>
           <dl data-testid="all-time-summary" class="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -51,8 +51,8 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
               ['Average score', formatPct(summary.averagePct)],
               ['Best score', formatPct(summary.bestPct)],
             ].map(([term, value]) => (
-              <div class="rounded-lg border border-slate-800 bg-slate-900 p-4">
-                <dt class="text-xs uppercase tracking-wider text-slate-400">{term}</dt>
+              <div class="rounded-lg border border-base-800 bg-base-900 p-4">
+                <dt class="text-xs uppercase tracking-wider text-base-400">{term}</dt>
                 <dd class="mt-1 text-2xl font-bold text-white">{value}</dd>
               </div>
             ))}
@@ -61,7 +61,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
       )}
 
       <section aria-labelledby="nights-heading">
-        <h2 id="nights-heading" class="mb-4 text-xl font-semibold text-slate-200">
+        <h2 id="nights-heading" class="mb-4 text-xl font-semibold text-base-200">
           Quiz nights
         </h2>
 
@@ -70,8 +70,8 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
           screens the filter script collapses it; from `sm` up the summary is
           hidden and the controls always show.
         -->
-        <details open id="filters-panel" class="mb-4 rounded-xl border border-slate-800 bg-slate-900 sm:border-0 sm:bg-transparent">
-          <summary class="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold text-amber-400 sm:hidden">
+        <details open id="filters-panel" class="mb-4 rounded-xl border border-base-800 bg-base-900 sm:border-0 sm:bg-transparent">
+          <summary class="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold text-accent-400 sm:hidden">
             Filter &amp; sort<span data-active-count class="whitespace-pre"></span>
           </summary>
           <form
@@ -118,7 +118,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
               <button
                 type="submit"
                 data-apply-filters
-                class="min-h-11 rounded-lg bg-amber-400 px-5 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+                class="min-h-11 rounded-lg bg-accent-400 px-5 text-sm font-semibold text-base-950 hover:bg-accent-300"
               >
                 Apply
               </button>
@@ -126,7 +126,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
           </form>
         </details>
 
-        <p id="results-status" role="status" class="mb-4 text-sm text-slate-400"></p>
+        <p id="results-status" role="status" class="mb-4 text-sm text-base-400"></p>
 
         <div id="results-list" class="space-y-4">
           {results.map((result) => <ResultCard result={result} />)}
@@ -134,7 +134,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
       </section>
     </>
   ) : (
-    <p class="text-slate-400">No quiz results logged yet.</p>
+    <p class="text-base-400">No quiz results logged yet.</p>
   )}
 </Layout>
 

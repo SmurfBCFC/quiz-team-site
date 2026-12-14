@@ -23,13 +23,13 @@ function getGridCoordinates(pos: number): { col: number; row: number } {
 function getStripePositionClass(space: BoardSpace): string {
   switch (space.side) {
     case 'bottom':
-      return 'top-0 inset-x-0 h-3 border-b border-slate-900/40';
+      return 'top-0 inset-x-0 h-3 border-b border-base-900/40';
     case 'top':
-      return 'bottom-0 inset-x-0 h-3 border-t border-slate-900/40';
+      return 'bottom-0 inset-x-0 h-3 border-t border-base-900/40';
     case 'left':
-      return 'right-0 inset-y-0 w-3 border-l border-slate-900/40';
+      return 'right-0 inset-y-0 w-3 border-l border-base-900/40';
     case 'right':
-      return 'left-0 inset-y-0 w-3 border-r border-slate-900/40';
+      return 'left-0 inset-y-0 w-3 border-r border-base-900/40';
     default:
       return '';
   }
@@ -47,7 +47,7 @@ const colourGroups = Object.entries(GROUP_META) as [
       <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
         Standard UK Monopoly Board
       </h1>
-      <p class="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
+      <p class="mt-2 max-w-2xl text-sm text-base-300 sm:text-base">
         All 40 London spaces in clockwise order from GO to Mayfair. Highlight
         colour sets or turn on Quiz Mode to test your recall before pub quiz
         night.
@@ -59,14 +59,14 @@ const colourGroups = Object.entries(GROUP_META) as [
         id="quiz-mode-btn"
         type="button"
         aria-pressed="false"
-        class="rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-300 transition hover:bg-amber-500/20"
+        class="rounded-lg border border-accent-500/50 bg-accent-500/10 px-4 py-2 text-sm font-semibold text-accent-300 transition hover:bg-accent-500/20"
       >
         Quiz Mode: Off
       </button>
       <button
         id="reset-filter-btn"
         type="button"
-        class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 transition hover:border-slate-500 hover:text-white"
+        class="rounded-lg border border-base-700 bg-base-900 px-3 py-2 text-sm text-base-300 transition hover:border-base-500 hover:text-white"
       >
         Show All
       </button>
@@ -91,7 +91,7 @@ const colourGroups = Object.entries(GROUP_META) as [
     <button
       type="button"
       data-filter-group="station"
-      class="filter-pill rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-100 transition hover:bg-slate-700"
+      class="filter-pill rounded-full border border-base-600 bg-base-800 px-3 py-1 text-xs font-semibold text-base-100 transition hover:bg-base-700"
     >
       Stations (4)
     </button>
@@ -108,7 +108,7 @@ const colourGroups = Object.entries(GROUP_META) as [
   <section aria-label="Interactive UK Monopoly Board" class="overflow-x-auto pb-4">
     <div
       data-testid="monopoly-board"
-      class="grid min-w-[960px] grid-cols-11 grid-rows-11 gap-1 rounded-2xl border-4 border-slate-700 bg-emerald-950/70 p-2 shadow-2xl"
+      class="grid min-w-[960px] grid-cols-11 grid-rows-11 gap-1 rounded-2xl border-4 border-base-700 bg-emerald-950/70 p-2 shadow-2xl"
     >
       {UK_MONOPOLY_SPACES.map((space) => {
         const { col, row } = getGridCoordinates(space.position);
@@ -121,8 +121,8 @@ const colourGroups = Object.entries(GROUP_META) as [
             data-space-pos={space.position}
             data-space-group={filterKey}
             style={`grid-column: ${col}; grid-row: ${row};`}
-            class={`board-tile group relative flex min-h-[96px] flex-col justify-between overflow-hidden rounded border border-slate-700 bg-slate-900 p-1.5 text-left transition hover:z-10 hover:scale-105 hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400 ${
-              space.type === 'corner' ? 'bg-slate-800/95' : ''
+            class={`board-tile group relative flex min-h-[96px] flex-col justify-between overflow-hidden rounded border border-base-700 bg-base-900 p-1.5 text-left transition hover:z-10 hover:scale-105 hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400 ${
+              space.type === 'corner' ? 'bg-base-800/95' : ''
             }`}
           >
             {groupInfo && (
@@ -133,7 +133,7 @@ const colourGroups = Object.entries(GROUP_META) as [
             )}
 
             <span
-              class={`text-[10px] font-mono text-slate-400 ${
+              class={`text-[10px] font-mono text-base-400 ${
                 space.side === 'bottom' && groupInfo ? 'mt-2.5' : ''
               } ${space.side === 'left' && groupInfo ? 'pr-2.5' : ''} ${
                 space.side === 'right' && groupInfo ? 'pl-2.5' : ''
@@ -143,7 +143,7 @@ const colourGroups = Object.entries(GROUP_META) as [
             </span>
 
             <span
-              class={`tile-label block text-[11px] font-semibold leading-tight text-slate-100 ${
+              class={`tile-label block text-[11px] font-semibold leading-tight text-base-100 ${
                 space.side === 'left' && groupInfo ? 'pr-2.5' : ''
               } ${space.side === 'right' && groupInfo ? 'pl-2.5' : ''}`}
             >
@@ -151,7 +151,7 @@ const colourGroups = Object.entries(GROUP_META) as [
             </span>
 
             <span
-              class={`tile-price block text-[10px] font-medium text-amber-300 ${
+              class={`tile-price block text-[10px] font-medium text-accent-300 ${
                 space.side === 'top' && groupInfo ? 'mb-2.5' : ''
               } ${space.side === 'left' && groupInfo ? 'pr-2.5' : ''} ${
                 space.side === 'right' && groupInfo ? 'pl-2.5' : ''
@@ -178,27 +178,27 @@ const colourGroups = Object.entries(GROUP_META) as [
         </div>
 
         <dl class="mt-10 grid grid-cols-3 gap-4 text-left">
-          <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-4">
-            <dt class="text-xs uppercase tracking-wider text-slate-400">
+          <div class="rounded-lg border border-base-800 bg-base-900/90 p-4">
+            <dt class="text-xs uppercase tracking-wider text-base-400">
               Stations (£200 each)
             </dt>
-            <dd class="mt-1 text-xs leading-relaxed text-slate-200">
+            <dd class="mt-1 text-xs leading-relaxed text-base-200">
               Kings Cross, Marylebone, Fenchurch St., Liverpool St.
             </dd>
           </div>
-          <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-4">
-            <dt class="text-xs uppercase tracking-wider text-slate-400">
+          <div class="rounded-lg border border-base-800 bg-base-900/90 p-4">
+            <dt class="text-xs uppercase tracking-wider text-base-400">
               Utilities (£150 each)
             </dt>
-            <dd class="mt-1 text-xs leading-relaxed text-slate-200">
+            <dd class="mt-1 text-xs leading-relaxed text-base-200">
               Electric Company (pos 12) &amp; Water Works (pos 28)
             </dd>
           </div>
-          <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-4">
-            <dt class="text-xs uppercase tracking-wider text-slate-400">
+          <div class="rounded-lg border border-base-800 bg-base-900/90 p-4">
+            <dt class="text-xs uppercase tracking-wider text-base-400">
               Quick Trivia Facts
             </dt>
-            <dd class="mt-1 text-xs leading-relaxed text-slate-200">
+            <dd class="mt-1 text-xs leading-relaxed text-base-200">
               22 streets • 4 stations • 2 utilities • 3 Chance • 3 Community
               Chest
             </dd>
