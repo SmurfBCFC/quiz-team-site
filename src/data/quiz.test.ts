@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { allQuestions, type QuizRound } from './quiz';
 import { CHRISTMAS_QUIZ } from './christmasQuiz';
+import { GENERAL_KNOWLEDGE_QUIZ } from './generalKnowledgeQuiz';
 
 const quizzes: [name: string, rounds: readonly QuizRound[], perRound: number][] = [
   ['CHRISTMAS_QUIZ', CHRISTMAS_QUIZ, 20],
+  ['GENERAL_KNOWLEDGE_QUIZ', GENERAL_KNOWLEDGE_QUIZ, 10],
 ];
 
 describe.each(quizzes)('%s', (_name, rounds, perRound) => {
