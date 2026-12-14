@@ -24,8 +24,12 @@ export const roundSchema = z.object({
  * The fields that record how the night went. A pending result (the quiz has
  * been played or is about to be, but the score isn't in yet) leaves out all
  * of them; a scored result gives all of them. See docs/adr/0004.
+ *
+ * `maxScore` is not one of them: a scored result may leave it out when the
+ * quiz's max wasn't announced, but a pending result may not set it. See
+ * docs/adr/0005.
  */
-const OUTCOME_FIELDS = ['score', 'maxScore', 'position', 'totalTeams'] as const;
+const OUTCOME_FIELDS = ['score', 'position', 'totalTeams'] as const;
 
 export const resultSchema = z
   .object({
@@ -44,7 +48,7 @@ export const resultSchema = z
     const given = OUTCOME_FIELDS.filter((field) => result[field] !== undefined);
     if (given.length === 0) {
       // Pending: nothing that depends on the outcome may be set either.
-      for (const field of ['rounds', 'bestRound'] as const) {
+      for (const field of ['maxScore', 'rounds', 'bestRound'] as const) {
         if (result[field] !== undefined) {
           ctx.addIssue({
             code: 'custom',
@@ -81,7 +85,7 @@ export const resultSchema = z
       });
     }
 
-    if (result.score! > result.maxScore!) {
+    if (result.maxScore !== undefined && result.score! > result.maxScore) {
       ctx.addIssue({
         code: 'custom',
         path: ['score'],

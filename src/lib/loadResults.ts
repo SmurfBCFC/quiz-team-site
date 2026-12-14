@@ -27,12 +27,10 @@ export async function loadResults(): Promise<ResultWithVenue[]> {
         );
       }
       const { date, score, maxScore, position, tied, totalTeams } = result.data;
-      // The schema allows all four outcome fields or none (pending).
+      // The schema allows score, position and totalTeams together or none
+      // (pending); maxScore is optional on a scored result.
       const outcome: Outcome | undefined =
-        score !== undefined &&
-        maxScore !== undefined &&
-        position !== undefined &&
-        totalTeams !== undefined
+        score !== undefined && position !== undefined && totalTeams !== undefined
           ? { score, maxScore, position, tied, totalTeams }
           : undefined;
       const facts: ResultFacts = { date, venue: venue.id, outcome };

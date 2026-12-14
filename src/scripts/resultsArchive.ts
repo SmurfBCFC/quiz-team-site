@@ -107,7 +107,7 @@ function readFacts(el: HTMLElement): ResultFacts {
         ? undefined
         : {
             score: Number(data.score),
-            maxScore: Number(data.maxScore),
+            maxScore: data.maxScore === undefined ? undefined : Number(data.maxScore),
             position: Number(data.position),
             tied: data.tied === 'true',
             totalTeams: Number(data.totalTeams),

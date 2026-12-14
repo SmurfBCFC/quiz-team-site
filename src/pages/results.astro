@@ -12,6 +12,20 @@ import {
 
 const results = await loadResults();
 const summary = summarize(results.map((r) => r.facts));
+// The score % stats need at least one night with a max score.
+const summaryStats: [string, string][] = summary
+  ? [
+      ['Nights played', String(summary.nights)],
+      ['Wins', String(summary.wins)],
+      ['Podiums', String(summary.podiums)],
+      ...(summary.averagePct !== undefined && summary.bestPct !== undefined
+        ? ([
+            ['Average score', formatPct(summary.averagePct)],
+            ['Best score', formatPct(summary.bestPct)],
+          ] as [string, string][])
+        : []),
+    ]
+  : [];
 
 const venueOptions = [
   ...new Map(results.map((r) => [r.venue.id, r.venue.data.name])),
@@ -43,14 +57,14 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-base-400';
           <h2 id="all-time-heading" class="mb-4 text-xl font-semibold text-base-200">
             All-time
           </h2>
-          <dl data-testid="all-time-summary" class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {[
-              ['Nights played', String(summary.nights)],
-              ['Wins', String(summary.wins)],
-              ['Podiums', String(summary.podiums)],
-              ['Average score', formatPct(summary.averagePct)],
-              ['Best score', formatPct(summary.bestPct)],
-            ].map(([term, value]) => (
+          <dl
+            data-testid="all-time-summary"
+            class:list={[
+              'grid grid-cols-2 gap-3',
+              summaryStats.length === 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-3',
+            ]}
+          >
+            {summaryStats.map(([term, value]) => (
               <div class="rounded-lg border border-base-800 bg-base-900 p-4">
                 <dt class="text-xs uppercase tracking-wider text-base-400">{term}</dt>
                 <dd class="mt-1 text-2xl font-bold text-white">{value}</dd>

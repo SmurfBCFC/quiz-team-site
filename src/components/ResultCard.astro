@@ -6,6 +6,7 @@ import {
   formatFinish,
   formatPct,
   formatScore,
+  outcomePct,
   podiumBadge,
   scorePct,
 } from '../lib/results';
@@ -23,7 +24,7 @@ const { outcome } = facts;
 const finish = outcome && formatFinish(outcome.position, outcome.tied);
 const badge = outcome && podiumBadge(outcome.position, outcome.tied);
 const bestRound = deriveBestRound(result.data);
-const pct = outcome && scorePct(outcome.score, outcome.maxScore);
+const pct = outcome && outcomePct(outcome);
 
 const hasRounds = (rounds?.length ?? 0) > 0;
 const detailsLabel =
@@ -68,8 +69,11 @@ const detailsLabel =
       <div class="rounded-lg bg-base-950/60 p-3 sm:p-4">
         <dt class="text-xs uppercase tracking-wider text-base-400">Score</dt>
         <dd class="mt-1 text-xl font-bold text-accent-400 sm:text-2xl">
-          {formatScore(outcome.score)} / {outcome.maxScore}
-          <span class="block text-sm font-normal text-base-400">{formatPct(pct!)}</span>
+          {formatScore(outcome.score)}
+          {outcome.maxScore !== undefined && <> / {outcome.maxScore}</>}
+          {pct !== undefined && (
+            <span class="block text-sm font-normal text-base-400">{formatPct(pct)}</span>
+          )}
         </dd>
       </div>
       <div class="rounded-lg bg-base-950/60 p-3 sm:p-4">

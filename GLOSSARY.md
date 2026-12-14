@@ -11,8 +11,8 @@ filename (without `.json`) is its id. Avoid: "fixture", "game", "match".
 A result whose score isn't in yet: only `date` and `venue` are set. Shown as
 "Score pending". Left out of every stat and of the finish filter, and sorted
 after scored results when sorting by score or finish. Becomes a scored result
-when `score`, `maxScore`, `position` and `totalTeams` are added to the same
-file.
+when `score`, `position` and `totalTeams` (and `maxScore`, if known) are added
+to the same file.
 
 **Venue**
 The pub or bar hosting a quiz. Stored once in `src/content/venues/`; its
@@ -21,11 +21,14 @@ reference and URLs use.
 
 **Score**
 Points the team earned on the night, out of the quiz's **max score**. May
-include half points (41.5), never other fractions.
+include half points (41.5), never other fractions. The max score is optional:
+when a quiz doesn't announce it, the score is shown on its own ("71.5").
 
 **Score %**
 Score divided by max score. Used to compare nights, because max scores differ
-between quizzes.
+between quizzes. A night with no max score has no score %: it is left out of
+the average and best score stats, and sorts after nights that have one when
+sorting by score.
 
 **Finish**
 The team's place on the night (`position`) out of `totalTeams`. Displayed as an
