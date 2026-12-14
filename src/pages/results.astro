@@ -64,7 +64,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
         -->
         <details open id="filters-panel" class="mb-4 rounded-xl border border-slate-800 bg-slate-900 sm:border-0 sm:bg-transparent">
           <summary class="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold text-amber-400 sm:hidden">
-            Filter &amp; sort<span data-active-count></span>
+            Filter &amp; sort<span data-active-count class="whitespace-pre"></span>
           </summary>
           <form
             id="results-filters"
@@ -130,3 +130,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
     <p class="text-slate-400">No quiz results logged yet.</p>
   )}
 </Layout>
+
+<script>
+  import '../scripts/resultsArchive';
+</script>

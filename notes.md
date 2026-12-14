@@ -92,7 +92,11 @@ Astro maps files in `src/pages/` to routes:
 
 - `src/pages/index.astro` creates `/`.
 - `src/pages/results.astro` creates `/results`, the archive of every quiz night.
-  Each night is drawn by `src/components/ResultCard.astro`.
+  Each night is drawn by `src/components/ResultCard.astro`. A small script,
+  `src/scripts/resultsArchive.ts`, filters and sorts the nights in the browser
+  and keeps the choices in the URL (for example
+  `/results?venue=the-local-taproom&sort=score`), so a view can be shared.
+  Without JavaScript the page still lists every night, newest first.
 - `src/pages/monopoly.astro` creates `/monopoly`.
 
 The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.

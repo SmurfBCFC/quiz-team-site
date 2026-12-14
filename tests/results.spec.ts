@@ -43,7 +43,7 @@ test.describe('Results archive page', () => {
   });
 
   test('renders the filter form with options from the content', async ({ page }) => {
-    const form = page.getByRole('form', { name: 'Filter and sort quiz nights' });
+    const form = page.getByRole('form', { name: 'Filter and sort quiz nights', includeHidden: true });
     await expect(form).toHaveAttribute('method', 'get');
 
     await expect(page.getByLabel('Venue', { exact: true }).locator('option')).toHaveText([
