@@ -89,14 +89,24 @@ describe('resultSchema', () => {
     expect(await issues({ date: '2026-12-14', venue: 'the-courtyard' })).toEqual([]);
   });
 
-  test.each(['score', 'maxScore', 'position', 'totalTeams'])(
+  test.each(['score', 'position', 'totalTeams'])(
     'rejects a partial outcome missing %s',
     async (field) => {
       expect(await issues({ ...valid, [field]: undefined })).toEqual([
-        `${field}: ${field} is required once any of score, maxScore, position, totalTeams is given`,
+        `${field}: ${field} is required once any of score, position, totalTeams is given`,
       ]);
     }
   );
+
+  test('accepts a scored result with no maxScore', async () => {
+    expect(await issues({ ...valid, maxScore: undefined, score: 71.5 })).toEqual([]);
+  });
+
+  test('rejects maxScore on a pending result', async () => {
+    expect(await issues({ date: '2026-12-14', venue: 'the-courtyard', maxScore: 50 })).toEqual([
+      'maxScore: maxScore needs a score: a pending result has no outcome yet',
+    ]);
+  });
 
   test('rejects rounds, bestRound and tied on a pending result', async () => {
     expect(

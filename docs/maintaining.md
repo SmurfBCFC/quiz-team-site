@@ -81,8 +81,12 @@ examples, using every optional field, are in `tests/fixtures/content/`.
 
 To add a quiz before the score is in, give only `date` and `venue`. The
 result is **pending**: the site shows "Score pending" and leaves it out of the
-stats. Add `score`, `maxScore`, `position` and `totalTeams` to the same file
-afterwards; the build fails if only some of the four are given.
+stats. Add `score`, `position` and `totalTeams` to the same file afterwards;
+the build fails if only some of the three are given.
+
+`maxScore` is optional. Leave it out when the quiz didn't announce a maximum:
+the score then shows on its own ("71.5" rather than "71.5 / 80"), with no
+percentage, and the night is left out of the average and best score stats.
 
 `venue` is the slug of a venue file, so a result at a new venue needs its venue
 file first. Scores may include half points (`41.5`). The optional fields are:
@@ -96,8 +100,9 @@ file first. Scores may include half points (`41.5`). The optional fields are:
 
 The build fails when an entry breaks the rules: a position above `totalTeams`,
 a score above `maxScore`, a round score above its max, a repeated round name, a
-score that isn't a whole or half number, only some of the four score and
-finish fields, rounds on a pending result, or a venue slug with no venue file.
+score that isn't a whole or half number, only some of the three score and
+finish fields, `maxScore`, rounds or `bestRound` on a pending result, or a venue
+slug with no venue file.
 Pages load results through `loadResults()` in `src/lib/loadResults.ts`, which
 attaches each venue and sorts newest first.
 

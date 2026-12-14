@@ -7,7 +7,8 @@
 /** How the night went: the score and finish. */
 export interface Outcome {
   score: number;
-  maxScore: number;
+  /** Undefined when the quiz's max wasn't announced: no score % then. */
+  maxScore?: number;
   position: number;
   tied: boolean;
   totalTeams: number;
@@ -90,6 +91,11 @@ export function formatFinish(
 /** Score as a percentage of the max, unrounded. */
 export function scorePct(score: number, max: number): number {
   return (score / max) * 100;
+}
+
+/** The night's score %, or undefined when its max score is unknown. */
+export function outcomePct(outcome: Outcome): number | undefined {
+  return outcome.maxScore === undefined ? undefined : scorePct(outcome.score, outcome.maxScore);
 }
 
 /** "84%": a score percentage rounded to a whole number for display. */
@@ -177,7 +183,16 @@ function byOutcome(compare: (a: Outcome, b: Outcome) => number): Comparator {
 export const comparators: Record<SortKey, Comparator> = {
   newest: newestFirst,
   oldest: (a, b) => a.date.valueOf() - b.date.valueOf() || newestFirst(a, b),
-  score: byOutcome((a, b) => scorePct(b.score, b.maxScore) - scorePct(a.score, a.maxScore)),
+  // Nights with no max score have no score % to rank by, so they follow the
+  // nights that do, newest first (before pending results).
+  score: byOutcome((a, b) => {
+    const pctA = outcomePct(a);
+    const pctB = outcomePct(b);
+    if (pctA === undefined || pctB === undefined) {
+      return Number(pctA === undefined) - Number(pctB === undefined);
+    }
+    return pctB - pctA;
+  }),
   finish: byOutcome((a, b) => a.position - b.position || b.totalTeams - a.totalTeams),
 };
 
@@ -314,9 +329,12 @@ export interface ArchiveSummary {
   nights: number;
   wins: number;
   podiums: number;
-  /** Mean of each night's score %: every night counts equally. */
-  averagePct: number;
-  bestPct: number;
+  /**
+   * Mean of each night's score %: every night counts equally. Nights with no
+   * max score are left out; undefined when no night has one.
+   */
+  averagePct?: number;
+  bestPct?: number;
 }
 
 /** All-time stats over scored results. Undefined when none is scored yet. */
@@ -324,12 +342,12 @@ export function summarize(results: readonly ResultFacts[]): ArchiveSummary | und
   const outcomes = results.filter(isScored).map((r) => r.outcome);
   if (outcomes.length === 0) return undefined;
 
-  const pcts = outcomes.map((o) => scorePct(o.score, o.maxScore));
+  const pcts = outcomes.map(outcomePct).filter((pct) => pct !== undefined);
   return {
     nights: outcomes.length,
     wins: outcomes.filter((o) => isWin(o.position)).length,
     podiums: outcomes.filter((o) => isPodium(o.position)).length,
-    averagePct: pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length,
-    bestPct: Math.max(...pcts),
+    averagePct: pcts.length ? pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length : undefined,
+    bestPct: pcts.length ? Math.max(...pcts) : undefined,
   };
 }

@@ -15,6 +15,7 @@ import {
   parseQuery,
   podiumBadge,
   summarize,
+  outcomePct,
   distinctYears,
   scorePct,
   serializeQuery,
@@ -49,6 +50,12 @@ function pending(
   return { id, date: new Date('2026-06-01'), venue: 'the-local-taproom', ...overrides };
 }
 
+/** A scored result whose quiz's max score wasn't announced. */
+function noMax(id: string, overrides: Overrides = {}): ResultFacts & { id: string } {
+  const scored = result(id, overrides);
+  return { ...scored, outcome: { ...scored.outcome!, maxScore: undefined } };
+}
+
 const ids = (results: { id: string }[]) => results.map((r) => r.id);
 
 describe('ordinal', () => {
@@ -81,6 +88,11 @@ describe('score formatting', () => {
     expect(formatPct(84)).toBe('84%');
     expect(formatPct(77.5)).toBe('78%');
     expect(formatPct(33.333)).toBe('33%');
+  });
+
+  test('outcomePct is undefined without a max score', () => {
+    expect(outcomePct(result('a', { score: 42, maxScore: 50 }).outcome!)).toBe(84);
+    expect(outcomePct(noMax('b').outcome!)).toBeUndefined();
   });
 
   test('formatScore shows whole and half points', () => {
@@ -187,6 +199,18 @@ describe('sortResults', () => {
       expect(ids(sortResults(results, sort))).toEqual(['scored', 'pending-new', 'pending-old']);
     }
     expect(ids(sortResults(results, 'newest'))).toEqual(['pending-new', 'pending-old', 'scored']);
+  });
+
+  test('score puts nights with no max score after the rest, before pending, newest first', () => {
+    const results = [
+      noMax('no-max-old', { score: 90, date: new Date('2026-01-01') }),
+      pending('pending'),
+      result('60pct', { score: 30, maxScore: 50 }),
+      noMax('no-max-new', { score: 10, date: new Date('2026-12-01') }),
+    ];
+    expect(ids(sortResults(results, 'score'))).toEqual([
+      '60pct', 'no-max-new', 'no-max-old', 'pending',
+    ]);
   });
 
   test('does not mutate its input', () => {
@@ -316,6 +340,19 @@ describe('summarize', () => {
         result('ninth', { position: 9, score: 6, maxScore: 10 }), // 60%
       ])
     ).toEqual({ nights: 3, wins: 1, podiums: 2, averagePct: 75, bestPct: 90 });
+  });
+
+  test('counts nights with no max score, but leaves them out of the score %s', () => {
+    expect(
+      summarize([noMax('fourth', { position: 4 }), result('win', { position: 1, score: 45, maxScore: 50 })])
+    ).toEqual({ nights: 2, wins: 1, podiums: 1, averagePct: 90, bestPct: 90 });
+    expect(summarize([noMax('fourth', { position: 4 })])).toEqual({
+      nights: 1,
+      wins: 0,
+      podiums: 0,
+      averagePct: undefined,
+      bestPct: undefined,
+    });
   });
 
   test('leaves pending results out of every stat', () => {

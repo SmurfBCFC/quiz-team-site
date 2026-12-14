@@ -51,7 +51,8 @@ const bestRound = latest && deriveBestRound(latest.data);
             <div class="rounded-lg bg-base-950/60 p-4">
               <dt class="text-xs uppercase tracking-wider text-base-400">Score</dt>
               <dd class="mt-1 text-2xl font-bold text-accent-400">
-                {formatScore(outcome.score)} / {outcome.maxScore}
+                {formatScore(outcome.score)}
+                {outcome.maxScore !== undefined && <> / {outcome.maxScore}</>}
               </dd>
             </div>
             <div class="rounded-lg bg-base-950/60 p-4">
