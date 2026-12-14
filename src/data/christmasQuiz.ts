@@ -40,7 +40,7 @@ export const CHRISTMAS_QUIZ: readonly QuizRound[] = [
       q('In which year was the monarch’s Christmas message first shown on television?', '1957'),
       q('In which year did British and German troops hold the famous Christmas truce of the First World War?', '1914'),
       q('Which country first popularised the Advent calendar?', 'Germany'),
-      q('Twelfth Night, when Christmas decorations traditionally come down, falls on which date?', '5 January (the eve of Epiphany)'),
+      q('Twelfth Night, when Christmas decorations traditionally come down, falls on which date?', '5 January in the Church of England count; 6 January (Epiphany) in others, so accept either'),
       q('What is the name of the pagan midwinter festival that gives us the word "Yuletide"?', 'Yule'),
       q('What is a Christingle made from?', 'An orange, a candle, a red ribbon, and cocktail sticks with sweets or dried fruit'),
       q('In the carol "Good King Wenceslas", the king looks out on the feast of which saint?', 'St Stephen (26 December)'),
