@@ -50,20 +50,23 @@ Quiz data lives in two content collections, defined and validated in
   venue's slug, for example `the-local-taproom.json` containing
   `{ "name": "The Local Taproom" }`. An optional `town` can be added.
 - **Results** are JSON files under `src/content/results/`, one per quiz night.
-  For example, `src/content/results/2026-12-01-debut.json`:
+  Name each file after the date and venue, for example
+  `src/content/results/2026-12-14-the-red-lion.json`:
 
 ```json
 {
-  "date": "2026-12-01",
-  "venue": "the-local-taproom",
-  "score": 42,
+  "date": "2026-12-14",
+  "venue": "the-red-lion",
+  "score": 38.5,
   "maxScore": 50,
-  "position": 2,
-  "totalTeams": 14,
-  "bestRound": "80s Music & Film",
-  "notes": "Missed out on first place by half a point on the picture round."
+  "position": 3,
+  "totalTeams": 12
 }
 ```
+
+Both folders start empty, with a `.gitkeep` file so Git keeps them; until the
+first result is added, the site shows "No quiz results logged yet.". Complete
+examples, using every optional field, are in `tests/fixtures/content/`.
 
 `venue` is the slug of a venue file, so a result at a new venue needs its venue
 file first. Scores may include half points (`41.5`). The optional fields are:
@@ -152,8 +155,7 @@ real results, so they can check filtering and sorting against known entries.
 Playwright sets `QUIZ_CONTENT_DIR=./tests/fixtures/content` for its build.
 That build gets its own cache and output folder under
 `node_modules/.astro-fixtures/`, so it never mixes with the real site in
-`dist/`. The latest fixture result matches the real debut night, which keeps
-the homepage test meaningful.
+`dist/`. The tests therefore pass whether or not any real results exist.
 
 To look at the fixture site yourself:
 
