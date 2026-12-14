@@ -8,7 +8,8 @@ test.describe('Quiz Team Homepage Smoke Tests', () => {
 
     const heading = page.getByRole('heading', {
       level: 1,
-      name: /Questionable Decisions/i,
+      name: 'The Big Fact Hunt',
+      exact: true,
     });
     await expect(heading).toBeVisible();
 
