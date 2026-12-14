@@ -4,7 +4,7 @@ test.describe('Quiz Team Homepage Smoke Tests', () => {
   test('renders team heading and latest fixture card', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveTitle(/Quiz Team HQ/i);
+    await expect(page).toHaveTitle(/THE BIG FACT HUNT/i);
 
     const heading = page.getByRole('heading', {
       level: 1,
@@ -28,7 +28,7 @@ test.describe('Quiz Team Homepage Smoke Tests', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: /building and deploying quiz team hq/i,
+        name: /building and deploying THE BIG FACT HUNT/i,
       })
     ).toBeVisible();
     await expect(
