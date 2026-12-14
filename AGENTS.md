@@ -20,3 +20,26 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+---
+
+## Project Context: Quiz Team Portfolio Site
+
+### Stack & Tooling
+- **Framework:** Astro (Static Site Generation + Content Collections)
+- **Language:** TypeScript (Strict mode enabled)
+- **Styling:** Tailwind CSS
+- **Testing:** Playwright (End-to-End & Smoke Tests)
+- **Hosting:** Vercel (deployed from GitHub `main` branch)
+
+### Architecture & Conventions
+- Store all quiz night results in `src/content/results/` as JSON files validated by `src/content.config.ts`.
+- Keep static UI components in `src/components/` as `.astro` files (zero client-side JS by default).
+- Only add client-side JavaScript or React/TypeScript islands when genuine interactivity is required.
+- Use semantic HTML (`<main>`, `<header>`, `<article>`, `<section>`) and accessible contrast/headings to support both screen readers and clean Playwright locators.
+
+### Definition of Done (DoD)
+Before considering any feature or refactor complete:
+1. TypeScript and Astro build cleanly with zero errors: `npm run build`
+2. All Playwright tests pass against the built or preview server: `npx playwright test`
+3. No hardcoded quiz data inside page templates—use Content Collections.
