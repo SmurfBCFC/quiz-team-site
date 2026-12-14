@@ -28,7 +28,8 @@ npx astro dev --background
 ```
 
 Open the local address reported by Astro (normally `http://localhost:4321`).
-The main page is at `/`, and the UK Monopoly board is at `/monopoly`.
+The main page is at `/`, the results archive is at `/results`, and the UK
+Monopoly board is at `/monopoly`.
 
 ## 3. Understand the shared layout and styling
 
@@ -42,23 +43,60 @@ classes for their layout, spacing, colors, and responsive styles.
 
 ## 4. Add and display quiz results
 
-Quiz results are kept as JSON entries under `src/content/results/`. For example,
-`src/content/results/2026-12-01-debut.json` records a date, venue, score, and
-placement.
+Quiz data lives in two content collections, defined and validated in
+`src/content.config.ts`:
 
-The schema in `src/content.config.ts` validates each entry at build time. To add
-a result, create another JSON file in that folder with the same fields and
-valid values. Optional fields such as `bestRound` and `notes` can be omitted.
+- **Venues** are JSON files under `src/content/venues/`. The filename is the
+  venue's slug, for example `the-local-taproom.json` containing
+  `{ "name": "The Local Taproom" }`. An optional `town` can be added.
+- **Results** are JSON files under `src/content/results/`, one per quiz night.
+  For example, `src/content/results/2026-12-01-debut.json`:
 
-The home page (`src/pages/index.astro`) reads the `results` collection, sorts
-entries by date, and displays the newest result. This keeps result data out of
-the page template.
+```json
+{
+  "date": "2026-12-01",
+  "venue": "the-local-taproom",
+  "score": 42,
+  "maxScore": 50,
+  "position": 2,
+  "totalTeams": 14,
+  "bestRound": "80s Music & Film",
+  "notes": "Missed out on first place by half a point on the picture round."
+}
+```
+
+`venue` is the slug of a venue file, so a result at a new venue needs its venue
+file first. Scores may include half points (`41.5`). The optional fields are:
+
+- `tied`: `true` when the finish was shared ("joint 2nd", shown as `=2nd`).
+- `rounds`: a list of `{ "name", "score", "max" }`. Round scores need not add
+  up to the total, because of jokers and bonuses.
+- `bestRound`: the round to highlight. When omitted, the best round is worked
+  out from `rounds`.
+- `notes`: free text about the night.
+
+The build fails when an entry breaks the rules: a position above `totalTeams`,
+a score above `maxScore`, a round score above its max, a repeated round name, a
+score that isn't a whole or half number, or a venue slug with no venue file.
+Pages load results through `loadResults()` in `src/lib/loadResults.ts`, which
+attaches each venue and sorts newest first.
+
+The home page (`src/pages/index.astro`) uses `loadResults()` to display the
+newest result. This keeps result data out of the page template. Terms such as
+*podium* and *best round* are defined in `GLOSSARY.md`, and the reasons behind
+these rules are recorded in `docs/adr/`.
 
 ## 5. Add a page or feature
 
 Astro maps files in `src/pages/` to routes:
 
 - `src/pages/index.astro` creates `/`.
+- `src/pages/results.astro` creates `/results`, the archive of every quiz night.
+  Each night is drawn by `src/components/ResultCard.astro`. A small script,
+  `src/scripts/resultsArchive.ts`, filters and sorts the nights in the browser
+  and keeps the choices in the URL (for example
+  `/results?venue=the-local-taproom&sort=score`), so a view can be shared.
+  Without JavaScript the page still lists every night, newest first.
 - `src/pages/monopoly.astro` creates `/monopoly`.
 
 The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
@@ -84,20 +122,49 @@ Astro writes the production site to `dist/`. Preview that build locally with:
 npm run preview
 ```
 
+Unit tests use Vitest. They live next to the code they test (`*.test.ts` in
+`src/`) and cover the shared results logic in `src/lib/results.ts` and the
+validation rules in `src/content.config.ts`. Run them with:
+
+```sh
+npm test
+```
+
 Browser tests are in `tests/` and are configured by `playwright.config.ts`.
-Playwright starts a built Astro preview server for the tests. Run the full
-configured browser suite with:
+Playwright builds the site and starts an Astro preview server for the tests.
+Run the full configured browser suite with:
 
 ```sh
 npx playwright test
 ```
 
-The tests cover the homepage and the interactive Monopoly page. To run only
-Chromium, as CI does:
+The tests cover the homepage, the results archive and the interactive Monopoly
+page, in three
+desktop browsers and on two phone sizes (Pixel 7 and iPhone 14). To run only
+Chromium and the Pixel 7, as CI does:
 
 ```sh
-npx playwright test --project=chromium
+npx playwright test --project=chromium --project=mobile-chrome
 ```
+
+Browser tests run against fixture data in `tests/fixtures/content/`, not the
+real results, so they can check filtering and sorting against known entries.
+Playwright sets `QUIZ_CONTENT_DIR=./tests/fixtures/content` for its build.
+That build gets its own cache and output folder under
+`node_modules/.astro-fixtures/`, so it never mixes with the real site in
+`dist/`. The latest fixture result matches the real debut night, which keeps
+the homepage test meaningful.
+
+To look at the fixture site yourself:
+
+```sh
+QUIZ_CONTENT_DIR=./tests/fixtures/content npm run build
+QUIZ_CONTENT_DIR=./tests/fixtures/content npm run preview
+```
+
+The Playwright server command passes `--ignore-lock` to `astro preview`.
+When Astro detects that an AI agent is running it, `preview` otherwise moves
+to the background, and Playwright reports that the server exited early.
 
 If needed, install the browser binaries locally with:
 

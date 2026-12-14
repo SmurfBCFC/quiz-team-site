@@ -9,6 +9,12 @@ interface Props {
 const { title, wide = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 const containerWidth = wide ? 'max-w-7xl' : 'max-w-4xl';
+
+const navLinks = [
+  { href: '/', label: 'Home', matches: (path: string) => path === '/' },
+  { href: '/results', label: 'Results', matches: (path: string) => path.startsWith('/results') },
+  { href: '/monopoly', label: 'UK Monopoly Board', matches: (path: string) => path.startsWith('/monopoly') },
+];
 ---
 
 <!doctype html>
@@ -20,33 +26,27 @@ const containerWidth = wide ? 'max-w-7xl' : 'max-w-4xl';
   </head>
   <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
     <header class="border-b border-slate-800 bg-slate-900/60">
-      <div class={`mx-auto flex ${containerWidth} items-center justify-between px-6 py-5`}>
+      <div class={`mx-auto flex ${containerWidth} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6 sm:py-4`}>
         <a href="/" class="text-lg font-bold tracking-tight text-amber-400">
           QUIZ TEAM HQ
         </a>
-        <nav aria-label="Primary" class="flex items-center gap-6">
-          <a
-            href="/"
-            aria-current={currentPath === '/' ? 'page' : undefined}
-            class={`text-sm transition ${
-              currentPath === '/'
-                ? 'font-semibold text-amber-400'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            Home
-          </a>
-          <a
-            href="/monopoly"
-            aria-current={currentPath.startsWith('/monopoly') ? 'page' : undefined}
-            class={`text-sm transition ${
-              currentPath.startsWith('/monopoly')
-                ? 'font-semibold text-amber-400'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            UK Monopoly Board
-          </a>
+        <nav aria-label="Primary" class="flex flex-wrap items-center gap-x-5 gap-y-1">
+          {navLinks.map((link) => {
+            const active = link.matches(currentPath);
+            return (
+              <a
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                class={`inline-flex min-h-11 items-center text-sm transition ${
+                  active
+                    ? 'font-semibold text-amber-400'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
       </div>
     </header>

@@ -26,10 +26,23 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
     },
+    {
+      name: 'mobile-chrome',
+      use: { ...devices['Pixel 7'] },
+    },
+    {
+      name: 'mobile-safari',
+      use: { ...devices['iPhone 14'] },
+    },
   ],
 
   webServer: {
-    command: 'npm run build && npm run preview',
+    // --ignore-lock keeps `astro preview` in the foreground. Without it, Astro
+    // backgrounds itself when it detects an AI agent, and Playwright reports
+    // that the server "exited early".
+    command: 'npm run build && npm run preview -- --ignore-lock',
+    // Tests run against known fixture data, not the real results.
+    env: { QUIZ_CONTENT_DIR: './tests/fixtures/content' },
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
   },

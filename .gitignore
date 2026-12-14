@@ -29,3 +29,9 @@ pnpm-debug.log*
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# personal editor settings
+.vscode/settings.json
+
+# Junie (JetBrains AI agent) local data
+.junie/

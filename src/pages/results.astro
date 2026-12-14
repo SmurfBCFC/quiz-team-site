@@ -1,0 +1,141 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ResultCard from '../components/ResultCard.astro';
+import { loadResults } from '../lib/loadResults';
+import {
+  distinctYears,
+  FINISH_FILTER_LABELS,
+  formatPct,
+  SORT_LABELS,
+  summarize,
+} from '../lib/results';
+
+const results = await loadResults();
+const summary = summarize(results.map((r) => r.facts));
+
+const venueOptions = [
+  ...new Map(results.map((r) => [r.venue.id, r.venue.data.name])),
+]
+  .map(([slug, name]) => ({ slug, name }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
+const yearOptions = distinctYears(results.map((r) => r.facts));
+
+const selectClass =
+  'min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40';
+const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
+---
+
+<Layout title="Results Archive | Quiz Team HQ">
+  <section class="mb-10">
+    <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+      Results Archive
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg text-slate-300">
+      Every quiz night we've played: scores, finishes and the rounds that made
+      the difference.
+    </p>
+  </section>
+
+  {summary ? (
+    <>
+      <section aria-labelledby="all-time-heading" class="mb-10">
+        <h2 id="all-time-heading" class="mb-4 text-xl font-semibold text-slate-200">
+          All-time
+        </h2>
+        <dl data-testid="all-time-summary" class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {[
+            ['Nights played', String(summary.nights)],
+            ['Wins', String(summary.wins)],
+            ['Podiums', String(summary.podiums)],
+            ['Average score', formatPct(summary.averagePct)],
+            ['Best score', formatPct(summary.bestPct)],
+          ].map(([term, value]) => (
+            <div class="rounded-lg border border-slate-800 bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wider text-slate-400">{term}</dt>
+              <dd class="mt-1 text-2xl font-bold text-white">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="nights-heading">
+        <h2 id="nights-heading" class="mb-4 text-xl font-semibold text-slate-200">
+          Quiz nights
+        </h2>
+
+        <!--
+          Open in the HTML so the controls show without JavaScript. On small
+          screens the filter script collapses it; from `sm` up the summary is
+          hidden and the controls always show.
+        -->
+        <details open id="filters-panel" class="mb-4 rounded-xl border border-slate-800 bg-slate-900 sm:border-0 sm:bg-transparent">
+          <summary class="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold text-amber-400 sm:hidden">
+            Filter &amp; sort<span data-active-count class="whitespace-pre"></span>
+          </summary>
+          <form
+            id="results-filters"
+            method="get"
+            action="/results"
+            aria-label="Filter and sort quiz nights"
+            class="grid grid-cols-1 gap-3 p-4 pt-1 sm:grid-cols-4 sm:p-0"
+          >
+            <div>
+              <label for="filter-venue" class={labelClass}>Venue</label>
+              <select id="filter-venue" name="venue" class={selectClass}>
+                <option value="">All venues</option>
+                {venueOptions.map((venue) => (
+                  <option value={venue.slug}>{venue.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label for="filter-year" class={labelClass}>Year</label>
+              <select id="filter-year" name="year" class={selectClass}>
+                <option value="">All years</option>
+                {yearOptions.map((year) => <option value={year}>{year}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="filter-finish" class={labelClass}>Finish</label>
+              <select id="filter-finish" name="finish" class={selectClass}>
+                <option value="">All finishes</option>
+                {Object.entries(FINISH_FILTER_LABELS).map(([value, label]) => (
+                  <option value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label for="filter-sort" class={labelClass}>Sort</label>
+              <select id="filter-sort" name="sort" class={selectClass}>
+                {Object.entries(SORT_LABELS).map(([value, label]) => (
+                  <option value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <button
+                type="submit"
+                data-apply-filters
+                class="min-h-11 rounded-lg bg-amber-400 px-5 text-sm font-semibold text-slate-950 hover:bg-amber-300"
+              >
+                Apply
+              </button>
+            </div>
+          </form>
+        </details>
+
+        <p id="results-status" role="status" class="mb-4 text-sm text-slate-400"></p>
+
+        <div id="results-list" class="space-y-4">
+          {results.map((result) => <ResultCard result={result} />)}
+        </div>
+      </section>
+    </>
+  ) : (
+    <p class="text-slate-400">No quiz results logged yet.</p>
+  )}
+</Layout>
+
+<script>
+  import '../scripts/resultsArchive';
+</script>
