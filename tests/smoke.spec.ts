@@ -8,7 +8,8 @@ test.describe('Quiz Team Homepage Smoke Tests', () => {
 
     const heading = page.getByRole('heading', {
       level: 1,
-      name: /Questionable Decisions/i,
+      name: 'The Big Fact Hunt',
+      exact: true,
     });
     await expect(heading).toBeVisible();
 
@@ -30,11 +31,11 @@ test.describe('Quiz Team Homepage Smoke Tests', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: /building and deploying THE BIG FACT HUNT/i,
+        name: /how THE BIG FACT HUNT was built and deployed/i,
       })
     ).toBeVisible();
     await expect(
-      page.getByRole('heading', { level: 2, name: /prepare your tools/i })
+      page.getByRole('heading', { level: 2, name: /how it goes live/i })
     ).toBeVisible();
   });
 });

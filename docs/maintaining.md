@@ -1,0 +1,219 @@
+# Maintaining THE BIG FACT HUNT
+
+This is the hands-on guide for whoever looks after the site: how it is
+structured, how to add a quiz night, how to run its checks, and how to deploy
+it. It describes the current repository setup; Vercel's connection to GitHub is
+managed in the Vercel dashboard and is not stored in this repository.
+
+For a plain-English overview, see `notes.md`, which the site shows at `/notes`.
+
+## 1. Prepare your tools
+
+Install Node.js 22.23.4 or newer and npm. The required Node version is recorded
+in `package.json`.
+
+Install the project's dependencies from the repository root:
+
+```sh
+npm ci
+```
+
+The site uses Astro for page generation, Tailwind CSS for styling, and Playwright
+for browser-based tests.
+
+## 2. Run the site locally
+
+Start Astro's development server from the repository root:
+
+```sh
+npx astro dev --background
+```
+
+Open the local address reported by Astro (normally `http://localhost:4321`).
+The main page is at `/`, the results archive is at `/results`, and the UK
+Monopoly board is at `/monopoly`.
+
+## 3. Understand the shared layout and styling
+
+`src/layouts/Layout.astro` provides the document shell, page title, navigation,
+and shared content width. Individual pages use this layout so the header and
+navigation stay consistent.
+
+Tailwind is enabled as a Vite plugin in `astro.config.mjs`. The global stylesheet
+`src/styles/global.css` imports Tailwind, and the pages use Tailwind utility
+classes for their layout, spacing, colors, and responsive styles.
+
+## 4. Add and display quiz results
+
+Quiz data lives in two content collections, defined and validated in
+`src/content.config.ts`:
+
+- **Venues** are JSON files under `src/content/venues/`. The filename is the
+  venue's slug, for example `the-local-taproom.json` containing
+  `{ "name": "The Local Taproom" }`. An optional `town` can be added.
+- **Results** are JSON files under `src/content/results/`, one per quiz night.
+  Name each file after the date and venue, for example
+  `src/content/results/2026-12-14-the-red-lion.json`:
+
+```json
+{
+  "date": "2026-12-14",
+  "venue": "the-red-lion",
+  "score": 38.5,
+  "maxScore": 50,
+  "position": 3,
+  "totalTeams": 12
+}
+```
+
+Both folders start empty, with a `.gitkeep` file so Git keeps them; until the
+first result is added, the site shows "No quiz results logged yet.". Complete
+examples, using every optional field, are in `tests/fixtures/content/`.
+
+To add a quiz before the score is in, give only `date` and `venue`. The
+result is **pending**: the site shows "Score pending" and leaves it out of the
+stats. Add `score`, `maxScore`, `position` and `totalTeams` to the same file
+afterwards; the build fails if only some of the four are given.
+
+`venue` is the slug of a venue file, so a result at a new venue needs its venue
+file first. Scores may include half points (`41.5`). The optional fields are:
+
+- `tied`: `true` when the finish was shared ("joint 2nd", shown as `=2nd`).
+- `rounds`: a list of `{ "name", "score", "max" }`. Round scores need not add
+  up to the total, because of jokers and bonuses.
+- `bestRound`: the round to highlight. When omitted, the best round is worked
+  out from `rounds`.
+- `notes`: free text about the night.
+
+The build fails when an entry breaks the rules: a position above `totalTeams`,
+a score above `maxScore`, a round score above its max, a repeated round name, a
+score that isn't a whole or half number, only some of the four score and
+finish fields, rounds on a pending result, or a venue slug with no venue file.
+Pages load results through `loadResults()` in `src/lib/loadResults.ts`, which
+attaches each venue and sorts newest first.
+
+The home page (`src/pages/index.astro`) uses `loadResults()` to display the
+newest result. This keeps result data out of the page template. Terms such as
+*podium* and *best round* are defined in `GLOSSARY.md`, and the reasons behind
+these rules are recorded in `docs/adr/`.
+
+## 5. Add a page or feature
+
+Astro maps files in `src/pages/` to routes:
+
+- `src/pages/index.astro` creates `/`.
+- `src/pages/results.astro` creates `/results`, the archive of every quiz night.
+  Each night is drawn by `src/components/ResultCard.astro`. A small script,
+  `src/scripts/resultsArchive.ts`, filters and sorts the nights in the browser
+  and keeps the choices in the URL (for example
+  `/results?venue=the-local-taproom&sort=score`), so a view can be shared.
+  Without JavaScript the page still lists every night, newest first.
+- `src/pages/monopoly.astro` creates `/monopoly`.
+
+The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
+Its small client-side script powers the colour filters and Quiz Mode; the rest
+of each page is rendered by Astro.
+
+For another page, add an `.astro` file under `src/pages/` and use the shared
+layout. Keep reusable site-wide layout in `src/layouts/`, structured quiz data
+in the content collection, and page-specific data or logic near the feature
+that uses it.
+
+## 6. Build and test before deploying
+
+Build the static site:
+
+```sh
+npm run build
+```
+
+Astro writes the production site to `dist/`. Preview that build locally with:
+
+```sh
+npm run preview
+```
+
+Unit tests use Vitest. They live next to the code they test (`*.test.ts` in
+`src/`) and cover the shared results logic in `src/lib/results.ts` and the
+validation rules in `src/content.config.ts`. Run them with:
+
+```sh
+npm test
+```
+
+Browser tests are in `tests/` and are configured by `playwright.config.ts`.
+Playwright builds the site and starts an Astro preview server for the tests.
+Run the full configured browser suite with:
+
+```sh
+npx playwright test
+```
+
+The tests cover the homepage, the results archive and the interactive Monopoly
+page, in three
+desktop browsers and on two phone sizes (Pixel 7 and iPhone 14). To run only
+Chromium and the Pixel 7, as CI does:
+
+```sh
+npx playwright test --project=chromium --project=mobile-chrome
+```
+
+Browser tests run against fixture data in `tests/fixtures/content/`, not the
+real results, so they can check filtering and sorting against known entries.
+Playwright sets `QUIZ_CONTENT_DIR=./tests/fixtures/content` for its build.
+That build gets its own cache and output folder under
+`node_modules/.astro-fixtures/`, so it never mixes with the real site in
+`dist/`. The tests therefore pass whether or not any real results exist.
+
+To look at the fixture site yourself:
+
+```sh
+QUIZ_CONTENT_DIR=./tests/fixtures/content npm run build
+QUIZ_CONTENT_DIR=./tests/fixtures/content npm run preview
+```
+
+The Playwright server command passes `--ignore-lock` to `astro preview`.
+When Astro detects that an AI agent is running it, `preview` otherwise moves
+to the background, and Playwright reports that the server exited early.
+
+If needed, install the browser binaries locally with:
+
+```sh
+npx playwright install
+```
+
+## 7. Let GitHub Actions check changes
+
+The workflow is `.github/workflows/ci.yml`. GitHub Actions runs it for pushes
+and pull requests targeting `main`. It installs dependencies, installs
+Chromium, builds the site, and runs the Chromium Playwright tests. It also
+uploads a Playwright HTML report artifact, retained for seven days.
+
+Keep the workflow inside `.github/workflows/`; GitHub does not discover Actions
+workflows in a plain `github/workflows/` directory.
+
+## 8. Deploy through Vercel
+
+This is a static Astro site, so it does not need a Vercel adapter or a custom
+`vercel.json` for a standard deployment.
+
+1. Push the project to its GitHub repository.
+2. In Vercel, import that GitHub repository as a new project and authorize
+   access if prompted.
+3. Let Vercel detect Astro. Check that the production branch is `main` and the
+   build command is `npm run build`; Astro's build output is `dist/`.
+4. Deploy the project. Vercel will provide a deployment URL.
+5. After the Git integration is connected, pushes to `main` create production
+   deployments. Other branches and pull requests can receive preview
+   deployments.
+
+The Vercel project connection, production domain, and any environment variables
+are managed in Vercel, not in this repository. Check the Vercel dashboard to
+confirm those settings for the live site.
+
+## 9. Update the live site
+
+To publish a change, edit the relevant page, layout, style, or data file; run
+the build and tests; then commit and push the change to GitHub. Once the CI
+workflow passes, merging or pushing to `main` triggers Vercel's production
+deployment when the repository is connected.
