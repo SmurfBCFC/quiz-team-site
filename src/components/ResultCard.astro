@@ -19,10 +19,11 @@ const { id, venue, facts } = result;
 const { rounds, notes } = result.data;
 
 const headingId = `${id}-venue`;
-const finish = formatFinish(facts.position, facts.tied);
-const badge = podiumBadge(facts.position, facts.tied);
+const { outcome } = facts;
+const finish = outcome && formatFinish(outcome.position, outcome.tied);
+const badge = outcome && podiumBadge(outcome.position, outcome.tied);
 const bestRound = deriveBestRound(result.data);
-const pct = scorePct(facts.score, facts.maxScore);
+const pct = outcome && scorePct(outcome.score, outcome.maxScore);
 
 const hasRounds = (rounds?.length ?? 0) > 0;
 const detailsLabel =
@@ -35,11 +36,11 @@ const detailsLabel =
   data-testid="result-card"
   data-date={facts.date.toISOString()}
   data-venue={facts.venue}
-  data-score={facts.score}
-  data-max-score={facts.maxScore}
-  data-position={facts.position}
-  data-tied={String(facts.tied)}
-  data-total-teams={facts.totalTeams}
+  data-score={outcome?.score}
+  data-max-score={outcome?.maxScore}
+  data-position={outcome?.position}
+  data-tied={outcome && String(outcome.tied)}
+  data-total-teams={outcome?.totalTeams}
   class="scroll-mt-6 rounded-xl border border-slate-800 bg-slate-900 p-4 shadow-sm sm:p-6"
 >
   <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -62,33 +63,39 @@ const detailsLabel =
     )}
   </header>
 
-  <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-    <div class="rounded-lg bg-slate-950/60 p-3 sm:p-4">
-      <dt class="text-xs uppercase tracking-wider text-slate-400">Score</dt>
-      <dd class="mt-1 text-xl font-bold text-amber-400 sm:text-2xl">
-        {formatScore(facts.score)} / {facts.maxScore}
-        <span class="block text-sm font-normal text-slate-400">{formatPct(pct)}</span>
-      </dd>
-    </div>
-    <div class="rounded-lg bg-slate-950/60 p-3 sm:p-4">
-      <dt class="text-xs uppercase tracking-wider text-slate-400">Finish</dt>
-      <dd class="mt-1 text-xl font-bold text-white sm:text-2xl">
-        <span aria-hidden="true">{finish.text}</span>
-        <span class="sr-only">{finish.label}</span>
-        <span class="block text-sm font-normal text-slate-400">
-          of {facts.totalTeams}
-        </span>
-      </dd>
-    </div>
-    {bestRound && (
-      <div class="col-span-2 rounded-lg bg-slate-950/60 p-3 sm:col-span-1 sm:p-4">
-        <dt class="text-xs uppercase tracking-wider text-slate-400">Best round</dt>
-        <dd class="mt-1 break-words text-base font-medium text-slate-200">
-          {bestRound}
+  {outcome ? (
+    <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div class="rounded-lg bg-slate-950/60 p-3 sm:p-4">
+        <dt class="text-xs uppercase tracking-wider text-slate-400">Score</dt>
+        <dd class="mt-1 text-xl font-bold text-amber-400 sm:text-2xl">
+          {formatScore(outcome.score)} / {outcome.maxScore}
+          <span class="block text-sm font-normal text-slate-400">{formatPct(pct!)}</span>
         </dd>
       </div>
-    )}
-  </dl>
+      <div class="rounded-lg bg-slate-950/60 p-3 sm:p-4">
+        <dt class="text-xs uppercase tracking-wider text-slate-400">Finish</dt>
+        <dd class="mt-1 text-xl font-bold text-white sm:text-2xl">
+          <span aria-hidden="true">{finish!.text}</span>
+          <span class="sr-only">{finish!.label}</span>
+          <span class="block text-sm font-normal text-slate-400">
+            of {outcome.totalTeams}
+          </span>
+        </dd>
+      </div>
+      {bestRound && (
+        <div class="col-span-2 rounded-lg bg-slate-950/60 p-3 sm:col-span-1 sm:p-4">
+          <dt class="text-xs uppercase tracking-wider text-slate-400">Best round</dt>
+          <dd class="mt-1 break-words text-base font-medium text-slate-200">
+            {bestRound}
+          </dd>
+        </div>
+      )}
+    </dl>
+  ) : (
+    <p data-testid="score-pending" class="mt-5 rounded-lg bg-slate-950/60 p-3 text-base font-medium text-slate-300 sm:p-4">
+      Score pending
+    </p>
+  )}
 
   {(hasRounds || notes) && (
     <details class="mt-4 rounded-lg border border-slate-800">

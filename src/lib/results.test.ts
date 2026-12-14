@@ -21,21 +21,32 @@ import {
   sortResults,
   yearOf,
   type ArchiveOptions,
+  type Outcome,
   type ResultFacts,
 } from './results';
 
-function result(id: string, overrides: Partial<ResultFacts> = {}): ResultFacts & { id: string } {
-  return {
-    id,
-    date: new Date('2026-06-01'),
-    venue: 'the-local-taproom',
-    score: 40,
-    maxScore: 50,
-    position: 5,
-    tied: false,
-    totalTeams: 10,
-    ...overrides,
-  };
+type Overrides = Partial<Pick<ResultFacts, 'date' | 'venue'> & Outcome>;
+
+/** A scored result; overrides may set any fact or outcome field. */
+function result(id: string, overrides: Overrides = {}): ResultFacts & { id: string } {
+  const {
+    date = new Date('2026-06-01'),
+    venue = 'the-local-taproom',
+    score = 40,
+    maxScore = 50,
+    position = 5,
+    tied = false,
+    totalTeams = 10,
+  } = overrides;
+  return { id, date, venue, outcome: { score, maxScore, position, tied, totalTeams } };
+}
+
+/** A pending result: no score yet. */
+function pending(
+  id: string,
+  overrides: Partial<Pick<ResultFacts, 'date' | 'venue'>> = {}
+): ResultFacts & { id: string } {
+  return { id, date: new Date('2026-06-01'), venue: 'the-local-taproom', ...overrides };
 }
 
 const ids = (results: { id: string }[]) => results.map((r) => r.id);
@@ -166,6 +177,18 @@ describe('sortResults', () => {
     ]);
   });
 
+  test('pending results sort after scored ones for score and finish, newest first', () => {
+    const results = [
+      pending('pending-old', { date: new Date('2026-01-01') }),
+      result('scored', { date: new Date('2025-01-01') }),
+      pending('pending-new', { date: new Date('2026-12-01') }),
+    ];
+    for (const sort of ['score', 'finish'] as const) {
+      expect(ids(sortResults(results, sort))).toEqual(['scored', 'pending-new', 'pending-old']);
+    }
+    expect(ids(sortResults(results, 'newest'))).toEqual(['pending-new', 'pending-old', 'scored']);
+  });
+
   test('does not mutate its input', () => {
     const results = [result('a', { position: 3 }), result('b', { position: 1 })];
     sortResults(results, 'finish');
@@ -195,6 +218,15 @@ describe('matchesFilters', () => {
   test('venue and year', () => {
     expect(matching({ venue: 'the-red-lion' })).toEqual(['fourth']);
     expect(matching({ year: 2026 })).toEqual(['win', 'second', 'third']);
+  });
+
+  test('a pending result matches venue and year, but no finish filter', () => {
+    const tonight = pending('tonight', { venue: 'the-red-lion', date: new Date('2026-12-14') });
+    expect(matchesFilters(tonight, {})).toBe(true);
+    expect(matchesFilters(tonight, { venue: 'the-red-lion', year: 2026 })).toBe(true);
+    for (const finish of FINISH_FILTERS) {
+      expect(matchesFilters(tonight, { finish })).toBe(false);
+    }
   });
 
   test('filters combine with AND', () => {
@@ -284,5 +316,12 @@ describe('summarize', () => {
         result('ninth', { position: 9, score: 6, maxScore: 10 }), // 60%
       ])
     ).toEqual({ nights: 3, wins: 1, podiums: 2, averagePct: 75, bestPct: 90 });
+  });
+
+  test('leaves pending results out of every stat', () => {
+    expect(summarize([pending('tonight')])).toBeUndefined();
+    expect(
+      summarize([pending('tonight'), result('win', { position: 1, score: 45, maxScore: 50 })])
+    ).toEqual({ nights: 1, wins: 1, podiums: 1, averagePct: 90, bestPct: 90 });
   });
 });

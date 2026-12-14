@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // Runs against tests/fixtures/content (see playwright.config.ts).
 const NEWEST_FIRST = [
+  '2026-12-08-kings-arms', // pending
   '2026-12-01-taproom',
   '2026-11-24-red-lion',
   '2026-11-17-kings-arms',
@@ -29,7 +30,7 @@ test.describe('Results archive page', () => {
     expect(await cardIds(page)).toEqual(NEWEST_FIRST);
   });
 
-  test('shows all-time stats across every result', async ({ page }) => {
+  test('shows all-time stats across every scored result, leaving out pending ones', async ({ page }) => {
     const summary = page.getByTestId('all-time-summary');
     await expect(page.getByRole('heading', { level: 2, name: 'All-time' })).toBeVisible();
 
@@ -81,6 +82,16 @@ test.describe('Results archive page', () => {
     // No bestRound override: derived from the highest round score %.
     await expect(card).toContainText('Best round');
     await expect(card).toContainText('History');
+  });
+
+  test('shows a pending night with its venue and date, and no score or finish', async ({ page }) => {
+    const card = resultCard(page, '2026-12-08-kings-arms');
+    await expect(card.getByRole('heading', { level: 3, name: "The King's Arms" })).toBeVisible();
+    await expect(card.locator('time')).toHaveText('8 Dec 2026');
+    await expect(card.getByTestId('score-pending')).toHaveText('Score pending');
+    await expect(card.locator('dl')).toHaveCount(0);
+    await expect(card.getByTestId('podium-badge')).toHaveCount(0);
+    await expect(card.locator('details')).toHaveCount(0);
   });
 
   test('marks tied finishes for sighted and screen reader users', async ({ page }) => {
@@ -136,10 +147,8 @@ test.describe('Results in the site navigation', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  test('homepage links to all results and uses the shared finish format', async ({ page }) => {
+  test('homepage links to all results', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByTestId('latest-score-card')).toContainText('2nd');
-    await expect(page.getByTestId('latest-score-card')).not.toContainText('#2');
 
     await page.getByRole('link', { name: /see all results/i }).click();
     await expect(page).toHaveURL(/\/results$/);

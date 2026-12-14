@@ -85,6 +85,35 @@ describe('resultSchema', () => {
     expect(await issues({ ...valid, position: 15, score: 51 })).toHaveLength(2);
   });
 
+  test('accepts a pending result: date and venue, no outcome', async () => {
+    expect(await issues({ date: '2026-12-14', venue: 'the-courtyard' })).toEqual([]);
+  });
+
+  test.each(['score', 'maxScore', 'position', 'totalTeams'])(
+    'rejects a partial outcome missing %s',
+    async (field) => {
+      expect(await issues({ ...valid, [field]: undefined })).toEqual([
+        `${field}: ${field} is required once any of score, maxScore, position, totalTeams is given`,
+      ]);
+    }
+  );
+
+  test('rejects rounds, bestRound and tied on a pending result', async () => {
+    expect(
+      await issues({
+        date: '2026-12-14',
+        venue: 'the-courtyard',
+        tied: true,
+        rounds: [{ name: 'Music', score: 5, max: 10 }],
+        bestRound: 'Music',
+      })
+    ).toEqual([
+      'rounds: rounds needs a score: a pending result has no outcome yet',
+      'bestRound: bestRound needs a score: a pending result has no outcome yet',
+      'tied: tied needs a finish: a pending result has no outcome yet',
+    ]);
+  });
+
   test.each(['maxScore', 'position', 'totalTeams'])('requires a whole-number %s', async (field) => {
     expect(await issues({ ...valid, [field]: 10.5 })).not.toEqual([]);
   });

@@ -101,11 +101,17 @@ function readFacts(el: HTMLElement): ResultFacts {
   return {
     date: new Date(data.date!),
     venue: data.venue!,
-    score: Number(data.score),
-    maxScore: Number(data.maxScore),
-    position: Number(data.position),
-    tied: data.tied === 'true',
-    totalTeams: Number(data.totalTeams),
+    // Pending cards carry no outcome attributes.
+    outcome:
+      data.score === undefined
+        ? undefined
+        : {
+            score: Number(data.score),
+            maxScore: Number(data.maxScore),
+            position: Number(data.position),
+            tied: data.tied === 'true',
+            totalTeams: Number(data.totalTeams),
+          },
   };
 }
 

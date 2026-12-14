@@ -4,16 +4,27 @@
  * run in both places. Terms follow GLOSSARY.md.
  */
 
-/** The facts about one result that formatting, filtering and sorting need. */
-export interface ResultFacts {
-  date: Date;
-  /** Venue slug: the venue entry's id. */
-  venue: string;
+/** How the night went: the score and finish. */
+export interface Outcome {
   score: number;
   maxScore: number;
   position: number;
   tied: boolean;
   totalTeams: number;
+}
+
+/** The facts about one result that formatting, filtering and sorting need. */
+export interface ResultFacts {
+  date: Date;
+  /** Venue slug: the venue entry's id. */
+  venue: string;
+  /** Undefined while the result is pending (GLOSSARY.md). */
+  outcome?: Outcome;
+}
+
+/** True once the score is in; false while the result is pending. */
+export function isScored<T extends ResultFacts>(result: T): result is T & { outcome: Outcome } {
+  return result.outcome !== undefined;
 }
 
 export interface Round {
@@ -151,17 +162,23 @@ type Comparator = (a: ResultFacts, b: ResultFacts) => number;
 
 const newestFirst: Comparator = (a, b) => b.date.valueOf() - a.date.valueOf();
 
+/**
+ * A comparator on outcomes, with pending results after every scored one.
+ * Pending results have nothing to rank by, so they stay newest first.
+ */
+function byOutcome(compare: (a: Outcome, b: Outcome) => number): Comparator {
+  return (a, b) => {
+    if (a.outcome && b.outcome) return compare(a.outcome, b.outcome) || newestFirst(a, b);
+    return Number(!a.outcome) - Number(!b.outcome) || newestFirst(a, b);
+  };
+}
+
 /** Comparators for each sort. Every tie falls back to newest first. */
 export const comparators: Record<SortKey, Comparator> = {
   newest: newestFirst,
   oldest: (a, b) => a.date.valueOf() - b.date.valueOf() || newestFirst(a, b),
-  score: (a, b) =>
-    scorePct(b.score, b.maxScore) - scorePct(a.score, a.maxScore) ||
-    newestFirst(a, b),
-  finish: (a, b) =>
-    a.position - b.position ||
-    b.totalTeams - a.totalTeams ||
-    newestFirst(a, b),
+  score: byOutcome((a, b) => scorePct(b.score, b.maxScore) - scorePct(a.score, a.maxScore)),
+  finish: byOutcome((a, b) => a.position - b.position || b.totalTeams - a.totalTeams),
 };
 
 /** A sorted copy; the input is left untouched. */
@@ -184,15 +201,17 @@ export function matchesFilters(result: ResultFacts, filters: ArchiveFilters): bo
   if (filters.venue !== undefined && result.venue !== filters.venue) return false;
   if (filters.year !== undefined && yearOf(result.date) !== filters.year) return false;
 
+  if (filters.finish === undefined) return true;
+  // A pending result has no finish yet, so it matches no finish filter.
+  if (!result.outcome) return false;
+
   switch (filters.finish) {
     case 'win':
-      return isWin(result.position);
+      return isWin(result.outcome.position);
     case 'podium':
-      return isPodium(result.position);
+      return isPodium(result.outcome.position);
     case 'outside':
-      return !isPodium(result.position);
-    default:
-      return true;
+      return !isPodium(result.outcome.position);
   }
 }
 
@@ -291,6 +310,7 @@ export function distinctYears(results: readonly ResultFacts[]): number[] {
 }
 
 export interface ArchiveSummary {
+  /** Scored nights only: pending results are left out of every stat. */
   nights: number;
   wins: number;
   podiums: number;
@@ -299,15 +319,16 @@ export interface ArchiveSummary {
   bestPct: number;
 }
 
-/** All-time stats. Undefined when there are no results. */
+/** All-time stats over scored results. Undefined when none is scored yet. */
 export function summarize(results: readonly ResultFacts[]): ArchiveSummary | undefined {
-  if (results.length === 0) return undefined;
+  const outcomes = results.filter(isScored).map((r) => r.outcome);
+  if (outcomes.length === 0) return undefined;
 
-  const pcts = results.map((r) => scorePct(r.score, r.maxScore));
+  const pcts = outcomes.map((o) => scorePct(o.score, o.maxScore));
   return {
-    nights: results.length,
-    wins: results.filter((r) => isWin(r.position)).length,
-    podiums: results.filter((r) => isPodium(r.position)).length,
+    nights: outcomes.length,
+    wins: outcomes.filter((o) => isWin(o.position)).length,
+    podiums: outcomes.filter((o) => isPodium(o.position)).length,
     averagePct: pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length,
     bestPct: Math.max(...pcts),
   };
