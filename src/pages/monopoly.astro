@@ -1,0 +1,361 @@
+---
+import {
+  UK_MONOPOLY_SPACES,
+  GROUP_META,
+  type BoardSpace,
+  type ColourGroup,
+} from '../data/ukMonopolyBoard';
+
+function getGridCoordinates(pos: number): { col: number; row: number } {
+  // 11x11 CSS Grid (1-indexed)
+  if (pos >= 0 && pos <= 10) {
+    // Bottom row: pos 0 at col 11, pos 10 at col 1
+    return { col: 11 - pos, row: 11 };
+  }
+  if (pos >= 11 && pos <= 19) {
+    // Left column: pos 11 at row 10, pos 19 at row 2
+    return { col: 1, row: 21 - pos };
+  }
+  if (pos >= 20 && pos <= 30) {
+    // Top row: pos 20 at col 1, pos 30 at col 11
+    return { col: pos - 19, row: 1 };
+  }
+  // Right column: pos 31 at row 2, pos 39 at row 10
+  return { col: 11, row: pos - 29 };
+}
+
+function getStripePositionClass(space: BoardSpace): string {
+  switch (space.side) {
+    case 'bottom':
+      return 'top-0 inset-x-0 h-3 border-b border-slate-900/40';
+    case 'top':
+      return 'bottom-0 inset-x-0 h-3 border-t border-slate-900/40';
+    case 'left':
+      return 'right-0 inset-y-0 w-3 border-l border-slate-900/40';
+    case 'right':
+      return 'left-0 inset-y-0 w-3 border-r border-slate-900/40';
+    default:
+      return '';
+  }
+}
+
+const colourGroups = Object.entries(GROUP_META) as [
+  ColourGroup,
+  (typeof GROUP_META)[ColourGroup],
+][];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UK Monopoly Board Reference | Quiz Team HQ</title>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    <header class="border-b border-slate-800 bg-slate-900/60">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+        <a href="/" class="text-lg font-bold tracking-tight text-amber-400">
+          QUIZ TEAM HQ
+        </a>
+        <nav aria-label="Primary" class="flex items-center gap-6">
+          <a href="/" class="text-sm text-slate-300 hover:text-white">
+            Home
+          </a>
+          <a
+            href="/monopoly"
+            aria-current="page"
+            class="text-sm font-semibold text-amber-400"
+          >
+            UK Monopoly Board
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Standard UK Monopoly Board
+          </h1>
+          <p class="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
+            All 40 London spaces in clockwise order from GO to Mayfair. Highlight
+            colour sets or turn on Quiz Mode to test your recall before pub quiz
+            night.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="quiz-mode-btn"
+            type="button"
+            aria-pressed="false"
+            class="rounded-lg border border-amber-500/50 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-300 transition hover:bg-amber-500/20"
+          >
+            Quiz Mode: Off
+          </button>
+          <button
+            id="reset-filter-btn"
+            type="button"
+            class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 transition hover:border-slate-500 hover:text-white"
+          >
+            Show All
+          </button>
+        </div>
+      </div>
+
+      <!-- Colour Set Filter Pills -->
+      <div
+        class="mb-6 flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filter by colour group"
+      >
+        {colourGroups.map(([key, meta]) => (
+          <button
+            type="button"
+            data-filter-group={key}
+            class={`filter-pill rounded-full border px-3 py-1 text-xs font-semibold transition opacity-90 hover:opacity-100 ${meta.badgeClass}`}
+          >
+            {meta.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          data-filter-group="station"
+          class="filter-pill rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-100 transition hover:bg-slate-700"
+        >
+          Stations (4)
+        </button>
+        <button
+          type="button"
+          data-filter-group="utility"
+          class="filter-pill rounded-full border border-teal-600 bg-teal-900/70 px-3 py-1 text-xs font-semibold text-teal-100 transition hover:bg-teal-800"
+        >
+          Utilities (2)
+        </button>
+      </div>
+
+      <!-- Desktop 11x11 Classic Board -->
+      <section aria-label="Interactive UK Monopoly Board">
+        <div
+          data-testid="monopoly-board"
+          class="hidden lg:grid lg:grid-cols-11 lg:grid-rows-11 lg:gap-1 lg:rounded-2xl lg:border-4 lg:border-slate-700 lg:bg-emerald-950/70 lg:p-2 lg:shadow-2xl"
+        >
+          {UK_MONOPOLY_SPACES.map((space) => {
+            const { col, row } = getGridCoordinates(space.position);
+            const groupInfo = space.group ? GROUP_META[space.group] : null;
+            const filterKey = space.group ?? space.type;
+
+            return (
+              <button
+                type="button"
+                data-space-pos={space.position}
+                data-space-group={filterKey}
+                style={`grid-column: ${col}; grid-row: ${row};`}
+                class={`board-tile group relative flex min-h-[96px] flex-col justify-between overflow-hidden rounded border border-slate-700 bg-slate-900 p-1.5 text-left transition hover:z-10 hover:scale-105 hover:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+                  space.type === 'corner' ? 'bg-slate-800/95' : ''
+                }`}
+              >
+                {groupInfo && (
+                  <span
+                    aria-hidden="true"
+                    class={`absolute ${getStripePositionClass(space)} ${groupInfo.swatchClass}`}
+                  />
+                )}
+
+                <span
+                  class={`text-[10px] font-mono text-slate-400 ${
+                    space.side === 'bottom' && groupInfo ? 'mt-2.5' : ''
+                  } ${space.side === 'left' && groupInfo ? 'pr-2.5' : ''} ${
+                    space.side === 'right' && groupInfo ? 'pl-2.5' : ''
+                  }`}
+                >
+                  #{space.position}
+                </span>
+
+                <span
+                  class={`tile-label block text-[11px] font-semibold leading-tight text-slate-100 ${
+                    space.side === 'left' && groupInfo ? 'pr-2.5' : ''
+                  } ${space.side === 'right' && groupInfo ? 'pl-2.5' : ''}`}
+                >
+                  {space.name}
+                </span>
+
+                <span
+                  class={`tile-price block text-[10px] font-medium text-amber-300 ${
+                    space.side === 'top' && groupInfo ? 'mb-2.5' : ''
+                  } ${space.side === 'left' && groupInfo ? 'pr-2.5' : ''} ${
+                    space.side === 'right' && groupInfo ? 'pl-2.5' : ''
+                  }`}
+                >
+                  {space.price ? `£${space.price}` : '\u00A0'}
+                </span>
+              </button>
+            );
+          })}
+
+          <!-- Centre Board Panel -->
+          <div
+            style="grid-column: 2 / 11; grid-row: 2 / 11;"
+            class="flex flex-col items-center justify-center rounded-xl border border-emerald-800/60 bg-emerald-950/90 p-8 text-center"
+          >
+            <div class="-rotate-12 rounded-lg border-4 border-red-500 bg-red-600 px-8 py-4 shadow-xl">
+              <span class="block text-xs font-bold uppercase tracking-[0.25em] text-red-100">
+                London Edition
+              </span>
+              <span class="mt-1 block text-4xl font-black tracking-wider text-white">
+                MONOPOLY
+              </span>
+            </div>
+
+            <dl class="mt-10 grid grid-cols-3 gap-4 text-left">
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-4">
+                <dt class="text-xs uppercase tracking-wider text-slate-400">
+                  Stations (£200 each)
+                </dt>
+                <dd class="mt-1 text-xs leading-relaxed text-slate-200">
+                  Kings Cross, Marylebone, Fenchurch St., Liverpool St.
+                </dd>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-4">
+                <dt class="text-xs uppercase tracking-wider text-slate-400">
+                  Utilities (£150 each)
+                </dt>
+                <dd class="mt-1 text-xs leading-relaxed text-slate-200">
+                  Electric Company (pos 12) &amp; Water Works (pos 28)
+                </dd>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-4">
+                <dt class="text-xs uppercase tracking-wider text-slate-400">
+                  Quick Trivia Facts
+                </dt>
+                <dd class="mt-1 text-xs leading-relaxed text-slate-200">
+                  22 streets • 4 stations • 2 utilities • 3 Chance • 3 Community
+                  Chest
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Mobile / Tablet Clockwise List View -->
+        <div
+          data-testid="monopoly-mobile-list"
+          class="grid gap-2.5 sm:grid-cols-2 lg:hidden"
+        >
+          {UK_MONOPOLY_SPACES.map((space) => {
+            const groupInfo = space.group ? GROUP_META[space.group] : null;
+            const filterKey = space.group ?? space.type;
+
+            return (
+              <button
+                type="button"
+                data-space-pos={space.position}
+                data-space-group={filterKey}
+                class="board-tile flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900 p-3 text-left transition hover:border-amber-400"
+              >
+                <div class="flex items-center gap-3">
+                  <span
+                    class={`h-8 w-2.5 rounded-sm ${
+                      groupInfo ? groupInfo.swatchClass : 'bg-slate-700'
+                    }`}
+                  />
+                  <div>
+                    <span class="block text-xs font-mono text-slate-400">
+                      Space #{space.position}
+                    </span>
+                    <span class="tile-label text-sm font-semibold text-white">
+                      {space.name}
+                    </span>
+                  </div>
+                </div>
+                {space.price && (
+                  <span class="tile-price text-sm font-bold text-amber-400">
+                    £{space.price}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const quizBtn = document.getElementById('quiz-mode-btn');
+      const resetBtn = document.getElementById('reset-filter-btn');
+      const filterPills = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+      const tiles = document.querySelectorAll<HTMLButtonElement>('.board-tile');
+
+      let quizMode = false;
+      let activeFilter: string | null = null;
+
+      function applyState() {
+        tiles.forEach((tile) => {
+          const group = tile.dataset.spaceGroup ?? '';
+          const revealed = tile.dataset.revealed === 'true';
+          const label = tile.querySelector<HTMLElement>('.tile-label');
+          const price = tile.querySelector<HTMLElement>('.tile-price');
+
+          // Highlight filter
+          if (activeFilter && group !== activeFilter) {
+            tile.classList.add('opacity-25');
+          } else {
+            tile.classList.remove('opacity-25');
+          }
+
+          // Quiz mode mask (only hide purchasable properties/stations/utilities)
+          const isMaskTarget =
+            group !== 'corner' &&
+            group !== 'chance' &&
+            group !== 'community-chest' &&
+            group !== 'tax';
+
+          if (quizMode && isMaskTarget && !revealed) {
+            label?.classList.add('blur-sm', 'select-none');
+            price?.classList.add('blur-sm', 'select-none');
+          } else {
+            label?.classList.remove('blur-sm', 'select-none');
+            price?.classList.remove('blur-sm', 'select-none');
+          }
+        });
+      }
+
+      quizBtn?.addEventListener('click', () => {
+        quizMode = !quizMode;
+        quizBtn.textContent = quizMode ? 'Quiz Mode: On' : 'Quiz Mode: Off';
+        quizBtn.setAttribute('aria-pressed', String(quizMode));
+        tiles.forEach((tile) => {
+          delete tile.dataset.revealed;
+        });
+        applyState();
+      });
+
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const target = pill.dataset.filterGroup ?? null;
+          activeFilter = activeFilter === target ? null : target;
+          applyState();
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        activeFilter = null;
+        tiles.forEach((tile) => {
+          delete tile.dataset.revealed;
+        });
+        applyState();
+      });
+
+      tiles.forEach((tile) => {
+        tile.addEventListener('click', () => {
+          if (!quizMode) return;
+          tile.dataset.revealed =
+            tile.dataset.revealed === 'true' ? 'false' : 'true';
+          applyState();
+        });
+      });
+    </script>
+  </body>
+</html>
