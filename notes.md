@@ -28,7 +28,8 @@ npx astro dev --background
 ```
 
 Open the local address reported by Astro (normally `http://localhost:4321`).
-The main page is at `/`, and the UK Monopoly board is at `/monopoly`.
+The main page is at `/`, the results archive is at `/results`, and the UK
+Monopoly board is at `/monopoly`.
 
 ## 3. Understand the shared layout and styling
 
@@ -90,6 +91,8 @@ these rules are recorded in `docs/adr/`.
 Astro maps files in `src/pages/` to routes:
 
 - `src/pages/index.astro` creates `/`.
+- `src/pages/results.astro` creates `/results`, the archive of every quiz night.
+  Each night is drawn by `src/components/ResultCard.astro`.
 - `src/pages/monopoly.astro` creates `/monopoly`.
 
 The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
@@ -131,7 +134,8 @@ Run the full configured browser suite with:
 npx playwright test
 ```
 
-The tests cover the homepage and the interactive Monopoly page, in three
+The tests cover the homepage, the results archive and the interactive Monopoly
+page, in three
 desktop browsers and on two phone sizes (Pixel 7 and iPhone 14). To run only
 Chromium and the Pixel 7, as CI does:
 

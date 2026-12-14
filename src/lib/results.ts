@@ -247,3 +247,52 @@ export function activeFilterCount(query: ArchiveQuery): number {
     Number(query.sort !== DEFAULT_SORT)
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Archive helpers                                                     */
+/* ------------------------------------------------------------------ */
+
+/** Podium badge for 1st to 3rd: a decorative medal plus a text label. */
+export function podiumBadge(
+  position: number,
+  tied: boolean
+): { medal: string; label: string } | undefined {
+  const badges: Record<number, { medal: string; label: string }> = {
+    1: { medal: '🥇', label: 'Winner' },
+    2: { medal: '🥈', label: 'Runner-up' },
+    3: { medal: '🥉', label: 'Third' },
+  };
+  const badge = badges[position];
+  if (!badge) return undefined;
+  return tied
+    ? { medal: badge.medal, label: `Joint ${badge.label.toLowerCase()}` }
+    : badge;
+}
+
+/** The distinct years results were played in, newest first. */
+export function distinctYears(results: readonly ResultFacts[]): number[] {
+  return [...new Set(results.map((r) => yearOf(r.date)))].sort((a, b) => b - a);
+}
+
+export interface ArchiveSummary {
+  nights: number;
+  wins: number;
+  podiums: number;
+  /** Mean of each night's score %: every night counts equally. */
+  averagePct: number;
+  bestPct: number;
+}
+
+/** All-time stats. Undefined when there are no results. */
+export function summarize(results: readonly ResultFacts[]): ArchiveSummary | undefined {
+  if (results.length === 0) return undefined;
+
+  const pcts = results.map((r) => scorePct(r.score, r.maxScore));
+  return {
+    nights: results.length,
+    wins: results.filter((r) => finishCategory(r.position) === 'win').length,
+    podiums: results.filter((r) => finishCategory(r.position) !== 'outside').length,
+    averagePct: pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length,
+    bestPct: Math.max(...pcts),
+  };
+}

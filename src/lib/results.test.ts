@@ -10,6 +10,9 @@ import {
   matchesFilters,
   ordinal,
   parseQuery,
+  podiumBadge,
+  summarize,
+  distinctYears,
   scorePct,
   serializeQuery,
   sortResults,
@@ -225,5 +228,50 @@ describe('URL state', () => {
   test('activeFilterCount counts filters and a non-default sort', () => {
     expect(activeFilterCount({ sort: 'newest' })).toBe(0);
     expect(activeFilterCount({ sort: 'score', venue: 'the-red-lion' })).toBe(2);
+  });
+});
+
+describe('podiumBadge', () => {
+  test('1st to 3rd get a medal and a text label', () => {
+    expect(podiumBadge(1, false)).toEqual({ medal: '🥇', label: 'Winner' });
+    expect(podiumBadge(2, false)).toEqual({ medal: '🥈', label: 'Runner-up' });
+    expect(podiumBadge(3, false)).toEqual({ medal: '🥉', label: 'Third' });
+  });
+
+  test('tied podium finishes say joint', () => {
+    expect(podiumBadge(1, true)).toEqual({ medal: '🥇', label: 'Joint winner' });
+    expect(podiumBadge(2, true)?.label).toBe('Joint runner-up');
+  });
+
+  test('no badge outside the podium', () => {
+    expect(podiumBadge(4, false)).toBeUndefined();
+  });
+});
+
+describe('distinctYears', () => {
+  test('unique years, newest first', () => {
+    expect(
+      distinctYears([
+        result('a', { date: new Date('2025-03-01') }),
+        result('b', { date: new Date('2026-03-01') }),
+        result('c', { date: new Date('2025-09-01') }),
+      ])
+    ).toEqual([2026, 2025]);
+  });
+});
+
+describe('summarize', () => {
+  test('undefined with no results', () => {
+    expect(summarize([])).toBeUndefined();
+  });
+
+  test('counts nights, wins and podiums; averages each night equally', () => {
+    expect(
+      summarize([
+        result('win', { position: 1, tied: true, score: 45, maxScore: 50 }), // 90%
+        result('third', { position: 3, score: 30, maxScore: 40 }), // 75%
+        result('ninth', { position: 9, score: 6, maxScore: 10 }), // 60%
+      ])
+    ).toEqual({ nights: 3, wins: 1, podiums: 2, averagePct: 75, bestPct: 90 });
   });
 });

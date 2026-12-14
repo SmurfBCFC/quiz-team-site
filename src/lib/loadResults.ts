@@ -1,7 +1,10 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import type { ResultFacts } from './results';
 
 export type ResultWithVenue = CollectionEntry<'results'> & {
   venue: CollectionEntry<'venues'>;
+  /** The result in the shape the shared logic in ./results.ts works on. */
+  facts: ResultFacts;
 };
 
 /**
@@ -9,7 +12,7 @@ export type ResultWithVenue = CollectionEntry<'results'> & {
  *
  * Astro only logs a warning for a `reference()` that points at a missing
  * entry, so this throws instead: any page that loads results fails the build
- * when a result names a venue with no file in `src/content/venues/`.
+ * when a result names a venue with no file in the venues folder.
  */
 export async function loadResults(): Promise<ResultWithVenue[]> {
   const results = await getCollection('results');
@@ -20,10 +23,20 @@ export async function loadResults(): Promise<ResultWithVenue[]> {
       if (!venue) {
         throw new Error(
           `Result "${result.id}" references venue "${result.data.venue.id}", ` +
-            `but src/content/venues/${result.data.venue.id}.json does not exist.`
+            `but no venue file named ${result.data.venue.id}.json exists.`
         );
       }
-      return { ...result, venue };
+      const { date, score, maxScore, position, tied, totalTeams } = result.data;
+      const facts: ResultFacts = {
+        date,
+        venue: venue.id,
+        score,
+        maxScore,
+        position,
+        tied,
+        totalTeams,
+      };
+      return { ...result, venue, facts };
     })
   );
 
