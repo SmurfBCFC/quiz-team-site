@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import QuizRounds from '../components/QuizRounds.astro';
+import { DAVID_ESSEX_QUIZ } from '../data/davidEssexQuiz';
+import { allQuestions } from '../data/quiz';
+
+const totalQuestions = allQuestions(DAVID_ESSEX_QUIZ).length;
+---
+
+<Layout title="David Essex Quiz | THE BIG FACT HUNT">
+  <section class="mb-10">
+    <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+      David Essex Quiz
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg text-base-300">
+      {totalQuestions} questions in {DAVID_ESSEX_QUIZ.length} rounds on the East End singer
+      and actor: the hits, the films, the stage roles and the man himself. Answers stay
+      hidden until you open them.
+    </p>
+  </section>
+
+  <QuizRounds rounds={DAVID_ESSEX_QUIZ} />
+</Layout>
