@@ -2,21 +2,23 @@ import { describe, expect, test } from 'vitest';
 import { allQuestions, type QuizRound } from './quiz';
 import { CHRISTMAS_QUIZ } from './christmasQuiz';
 import { GENERAL_KNOWLEDGE_QUIZ } from './generalKnowledgeQuiz';
+import { NEWS_WEEK } from './newsQuiz';
 
-const quizzes: [name: string, rounds: readonly QuizRound[], perRound: number][] = [
-  ['CHRISTMAS_QUIZ', CHRISTMAS_QUIZ, 20],
-  ['GENERAL_KNOWLEDGE_QUIZ', GENERAL_KNOWLEDGE_QUIZ, 10],
+const quizzes: [name: string, rounds: readonly QuizRound[], roundCount: number, perRound: number][] = [
+  ['CHRISTMAS_QUIZ', CHRISTMAS_QUIZ, 10, 20],
+  ['GENERAL_KNOWLEDGE_QUIZ', GENERAL_KNOWLEDGE_QUIZ, 10, 10],
+  ['NEWS_WEEK.rounds', NEWS_WEEK.rounds, 1, 10],
 ];
 
-describe.each(quizzes)('%s', (_name, rounds, perRound) => {
+describe.each(quizzes)('%s', (_name, rounds, roundCount, perRound) => {
   const questions = allQuestions(rounds);
 
-  test(`has 10 rounds of ${perRound} questions`, () => {
-    expect(rounds).toHaveLength(10);
+  test(`has ${roundCount} round(s) of ${perRound} questions`, () => {
+    expect(rounds).toHaveLength(roundCount);
     for (const round of rounds) {
       expect(round.questions, round.title).toHaveLength(perRound);
     }
-    expect(questions).toHaveLength(10 * perRound);
+    expect(questions).toHaveLength(roundCount * perRound);
   });
 
   test('every question and answer has text', () => {
@@ -38,5 +40,31 @@ describe.each(quizzes)('%s', (_name, rounds, perRound) => {
     const slugs = rounds.map((round) => round.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const slug of slugs) expect(slug).toMatch(/^[a-z][a-z-]*$/);
+  });
+});
+
+describe('NEWS_WEEK', () => {
+  const day = (iso: string) => new Date(iso).valueOf();
+
+  test('covers seven days, and every story falls inside them', () => {
+    expect((day(NEWS_WEEK.to) - day(NEWS_WEEK.from)) / 86_400_000).toBe(6);
+    for (const story of NEWS_WEEK.stories) {
+      expect(day(story.date), story.headline).toBeGreaterThanOrEqual(day(NEWS_WEEK.from));
+      expect(day(story.date), story.headline).toBeLessThanOrEqual(day(NEWS_WEEK.to));
+    }
+  });
+
+  test('every story has text and at least two https sources', () => {
+    for (const story of NEWS_WEEK.stories) {
+      expect(story.headline.trim()).not.toBe('');
+      expect(story.summary.trim(), story.headline).not.toBe('');
+      expect(story.sources.length, story.headline).toBeGreaterThanOrEqual(2);
+      for (const source of story.sources) expect(source.url).toMatch(/^https:\/\//);
+    }
+  });
+
+  test('stories are in date order', () => {
+    const dates = NEWS_WEEK.stories.map((story) => story.date);
+    expect(dates).toEqual([...dates].sort());
   });
 });

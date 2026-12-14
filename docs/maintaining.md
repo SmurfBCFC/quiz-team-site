@@ -127,6 +127,13 @@ Astro maps files in `src/pages/` to routes:
   each answer in a `<details>` element, so they need no JavaScript.
   `src/data/quiz.test.ts` checks every quiz's round sizes and that no question
   repeats; update it if the round sizes change, and add any new quiz to it.
+- `src/pages/news-quiz.astro` creates `/news-quiz`: one week's stories and a
+  news round, all in `NEWS_WEEK` in `src/data/newsQuiz.ts`. The page doesn't
+  update itself. To publish a new week, replace `NEWS_WEEK` with the new dates,
+  stories and questions. `src/data/quiz.test.ts` checks that the week is
+  seven days long, that every story falls inside it, in date order, with at
+  least two `https` sources, and that the round has 10 questions. Update the
+  story count in `tests/news-quiz.spec.ts` if it changes.
 
 The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
 Its small client-side script powers the colour filters and Quiz Mode; the rest
