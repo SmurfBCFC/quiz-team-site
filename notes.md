@@ -1,0 +1,142 @@
+# Building and Deploying Quiz Team HQ
+
+This guide explains how the site is structured, how to run its checks, and how
+to deploy it. It describes the current repository setup; Vercel's connection to
+GitHub is managed in the Vercel dashboard and is not stored in this repository.
+This guide is also available from the homepage at `/notes`.
+
+## 1. Prepare your tools
+
+Install Node.js 22.23.4 or newer and npm. The required Node version is recorded
+in `package.json`.
+
+Install the project's dependencies from the repository root:
+
+```sh
+npm ci
+```
+
+The site uses Astro for page generation, Tailwind CSS for styling, and Playwright
+for browser-based tests.
+
+## 2. Run the site locally
+
+Start Astro's development server from the repository root:
+
+```sh
+npx astro dev --background
+```
+
+Open the local address reported by Astro (normally `http://localhost:4321`).
+The main page is at `/`, and the UK Monopoly board is at `/monopoly`.
+
+## 3. Understand the shared layout and styling
+
+`src/layouts/Layout.astro` provides the document shell, page title, navigation,
+and shared content width. Individual pages use this layout so the header and
+navigation stay consistent.
+
+Tailwind is enabled as a Vite plugin in `astro.config.mjs`. The global stylesheet
+`src/styles/global.css` imports Tailwind, and the pages use Tailwind utility
+classes for their layout, spacing, colors, and responsive styles.
+
+## 4. Add and display quiz results
+
+Quiz results are kept as JSON entries under `src/content/results/`. For example,
+`src/content/results/2026-12-01-debut.json` records a date, venue, score, and
+placement.
+
+The schema in `src/content.config.ts` validates each entry at build time. To add
+a result, create another JSON file in that folder with the same fields and
+valid values. Optional fields such as `bestRound` and `notes` can be omitted.
+
+The home page (`src/pages/index.astro`) reads the `results` collection, sorts
+entries by date, and displays the newest result. This keeps result data out of
+the page template.
+
+## 5. Add a page or feature
+
+Astro maps files in `src/pages/` to routes:
+
+- `src/pages/index.astro` creates `/`.
+- `src/pages/monopoly.astro` creates `/monopoly`.
+
+The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
+Its small client-side script powers the colour filters and Quiz Mode; the rest
+of each page is rendered by Astro.
+
+For another page, add an `.astro` file under `src/pages/` and use the shared
+layout. Keep reusable site-wide layout in `src/layouts/`, structured quiz data
+in the content collection, and page-specific data or logic near the feature
+that uses it.
+
+## 6. Build and test before deploying
+
+Build the static site:
+
+```sh
+npm run build
+```
+
+Astro writes the production site to `dist/`. Preview that build locally with:
+
+```sh
+npm run preview
+```
+
+Browser tests are in `tests/` and are configured by `playwright.config.ts`.
+Playwright starts a built Astro preview server for the tests. Run the full
+configured browser suite with:
+
+```sh
+npx playwright test
+```
+
+The tests cover the homepage and the interactive Monopoly page. To run only
+Chromium, as CI does:
+
+```sh
+npx playwright test --project=chromium
+```
+
+If needed, install the browser binaries locally with:
+
+```sh
+npx playwright install
+```
+
+## 7. Let GitHub Actions check changes
+
+The workflow is `.github/workflows/ci.yml`. GitHub Actions runs it for pushes
+and pull requests targeting `main`. It installs dependencies, installs
+Chromium, builds the site, and runs the Chromium Playwright tests. It also
+uploads a Playwright HTML report artifact, retained for seven days.
+
+Keep the workflow inside `.github/workflows/`; GitHub does not discover Actions
+workflows in a plain `github/workflows/` directory.
+
+## 8. Deploy through Vercel
+
+This is a static Astro site, so it does not need a Vercel adapter or a custom
+`vercel.json` for a standard deployment.
+
+1. Push the project to its GitHub repository.
+2. In Vercel, import that GitHub repository as a new project and authorize
+   access if prompted.
+3. Let Vercel detect Astro. Check that the production branch is `main` and the
+   build command is `npm run build`; Astro's build output is `dist/`.
+4. Deploy the project. Vercel will provide a deployment URL.
+5. After the Git integration is connected, pushes to `main` create production
+   deployments. Other branches and pull requests can receive preview
+   deployments.
+
+The Vercel project connection, production domain, and any environment variables
+are managed in Vercel, not in this repository. Check the Vercel dashboard to
+confirm those settings for the live site.
+
+## 9. Update the live site
+
+To publish a change, edit the relevant page, layout, style, or data file; run
+the build and tests; then commit and push the change to GitHub. Once the CI
+workflow passes, merging or pushing to `main` triggers Vercel's production
+deployment when the repository is connected.

@@ -17,4 +17,22 @@ test.describe('Quiz Team Homepage Smoke Tests', () => {
     await expect(scoreCard).toContainText('The Local Taproom');
     await expect(scoreCard).toContainText('42 / 50');
   });
+
+  test('links to the build and deployment guide', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('link', { name: /how this site was built and deployed/i })
+      .click();
+
+    await expect(page).toHaveURL(/\/notes$/);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: /building and deploying quiz team hq/i,
+      })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: /prepare your tools/i })
+    ).toBeVisible();
+  });
 });
