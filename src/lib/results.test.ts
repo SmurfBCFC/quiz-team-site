@@ -2,7 +2,10 @@ import { describe, expect, test } from 'vitest';
 import {
   activeFilterCount,
   deriveBestRound,
-  finishCategory,
+  FINISH_FILTERS,
+  isPodium,
+  isWin,
+  SORT_KEYS,
   formatDate,
   formatFinish,
   formatPct,
@@ -111,11 +114,19 @@ describe('deriveBestRound', () => {
   });
 });
 
-describe('finishCategory', () => {
+describe('isWin and isPodium', () => {
   test.each([
-    [1, 'win'], [2, 'podium'], [3, 'podium'], [4, 'outside'], [20, 'outside'],
-  ] as const)('%i → %s', (position, expected) => {
-    expect(finishCategory(position)).toBe(expected);
+    [1, true, true], [2, false, true], [3, false, true], [4, false, false], [20, false, false],
+  ])('position %i: win %s, podium %s', (position, win, podium) => {
+    expect(isWin(position)).toBe(win);
+    expect(isPodium(position)).toBe(podium);
+  });
+});
+
+describe('option labels', () => {
+  test('every finish filter and sort has a label, in display order', () => {
+    expect(FINISH_FILTERS).toEqual(['win', 'podium', 'outside']);
+    expect(SORT_KEYS).toEqual(['newest', 'oldest', 'score', 'finish']);
   });
 });
 

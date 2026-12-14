@@ -2,7 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import ResultCard from '../components/ResultCard.astro';
 import { loadResults } from '../lib/loadResults';
-import { distinctYears, formatPct, summarize } from '../lib/results';
+import {
+  distinctYears,
+  FINISH_FILTER_LABELS,
+  formatPct,
+  SORT_LABELS,
+  summarize,
+} from '../lib/results';
 
 const results = await loadResults();
 const summary = summarize(results.map((r) => r.facts));
@@ -93,18 +99,17 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-slate-400';
               <label for="filter-finish" class={labelClass}>Finish</label>
               <select id="filter-finish" name="finish" class={selectClass}>
                 <option value="">All finishes</option>
-                <option value="win">Wins</option>
-                <option value="podium">Podium (top 3)</option>
-                <option value="outside">Outside podium</option>
+                {Object.entries(FINISH_FILTER_LABELS).map(([value, label]) => (
+                  <option value={value}>{label}</option>
+                ))}
               </select>
             </div>
             <div>
               <label for="filter-sort" class={labelClass}>Sort</label>
               <select id="filter-sort" name="sort" class={selectClass}>
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="score">Best score</option>
-                <option value="finish">Best finish</option>
+                {Object.entries(SORT_LABELS).map(([value, label]) => (
+                  <option value={value}>{label}</option>
+                ))}
               </select>
             </div>
             <div class="sm:col-span-4">

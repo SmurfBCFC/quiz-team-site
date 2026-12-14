@@ -61,7 +61,12 @@ function initArchive(form: HTMLFormElement): void {
    * are cleared (the sort is kept). The card's details are opened either way.
    */
   function revealHashTarget(): void {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return; // A malformed hash such as #%E0 names no result.
+    }
     if (!id) return;
     // getElementById: result ids start with a digit, invalid in a CSS #selector.
     const target = cards.find((card) => card.el === document.getElementById(id));

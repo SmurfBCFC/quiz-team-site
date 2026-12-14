@@ -22,12 +22,27 @@ export interface Round {
   max: number;
 }
 
-export type FinishCategory = 'win' | 'podium' | 'outside';
-export type FinishFilter = FinishCategory;
+/** The finish filter's choices. "podium" includes wins, as in GLOSSARY.md. */
+export type FinishFilter = 'win' | 'podium' | 'outside';
 export type SortKey = 'newest' | 'oldest' | 'score' | 'finish';
 
-export const SORT_KEYS: readonly SortKey[] = ['newest', 'oldest', 'score', 'finish'];
-export const FINISH_FILTERS: readonly FinishFilter[] = ['win', 'podium', 'outside'];
+/** Each finish filter with its label, in display order. */
+export const FINISH_FILTER_LABELS: Readonly<Record<FinishFilter, string>> = {
+  win: 'Wins',
+  podium: 'Podium (top 3)',
+  outside: 'Outside podium',
+};
+
+/** Each sort with its label, in display order. */
+export const SORT_LABELS: Readonly<Record<SortKey, string>> = {
+  newest: 'Newest first',
+  oldest: 'Oldest first',
+  score: 'Best score',
+  finish: 'Best finish',
+};
+
+export const FINISH_FILTERS = Object.keys(FINISH_FILTER_LABELS) as readonly FinishFilter[];
+export const SORT_KEYS = Object.keys(SORT_LABELS) as readonly SortKey[];
 export const DEFAULT_SORT: SortKey = 'newest';
 
 /* ------------------------------------------------------------------ */
@@ -118,11 +133,14 @@ export function deriveBestRound(entry: {
   return best.name;
 }
 
-/** Win = 1st, podium = 2nd or 3rd, outside = the rest. Ties count the same. */
-export function finishCategory(position: number): FinishCategory {
-  if (position === 1) return 'win';
-  if (position <= 3) return 'podium';
-  return 'outside';
+/** A win: a finish of 1st, tied or not (GLOSSARY.md). */
+export function isWin(position: number): boolean {
+  return position === 1;
+}
+
+/** A podium: a finish of 1st, 2nd or 3rd, tied or not. Every win is a podium. */
+export function isPodium(position: number): boolean {
+  return position <= 3;
 }
 
 /* ------------------------------------------------------------------ */
@@ -166,18 +184,16 @@ export function matchesFilters(result: ResultFacts, filters: ArchiveFilters): bo
   if (filters.venue !== undefined && result.venue !== filters.venue) return false;
   if (filters.year !== undefined && yearOf(result.date) !== filters.year) return false;
 
-  if (filters.finish !== undefined) {
-    const category = finishCategory(result.position);
-    switch (filters.finish) {
-      case 'win':
-        return category === 'win';
-      case 'podium':
-        return category === 'win' || category === 'podium';
-      case 'outside':
-        return category === 'outside';
-    }
+  switch (filters.finish) {
+    case 'win':
+      return isWin(result.position);
+    case 'podium':
+      return isPodium(result.position);
+    case 'outside':
+      return !isPodium(result.position);
+    default:
+      return true;
   }
-  return true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -290,8 +306,8 @@ export function summarize(results: readonly ResultFacts[]): ArchiveSummary | und
   const pcts = results.map((r) => scorePct(r.score, r.maxScore));
   return {
     nights: results.length,
-    wins: results.filter((r) => finishCategory(r.position) === 'win').length,
-    podiums: results.filter((r) => finishCategory(r.position) !== 'outside').length,
+    wins: results.filter((r) => isWin(r.position)).length,
+    podiums: results.filter((r) => isPodium(r.position)).length,
     averagePct: pcts.reduce((sum, pct) => sum + pct, 0) / pcts.length,
     bestPct: Math.max(...pcts),
   };

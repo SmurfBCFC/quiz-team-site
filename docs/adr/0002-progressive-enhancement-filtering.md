@@ -32,7 +32,9 @@ frontmatter and the script, so server and client cannot disagree.
 
 ## Consequences
 
-- Without JavaScript, the archive shows every result, newest first.
+- Without JavaScript, the archive shows every result, newest first. The form's
+  Apply button still submits, but the static page can't read the query, so the
+  full list comes back. Visitors without JavaScript get browsing, not filtering.
 - Filtered views are shareable URLs.
 - Every result is in the HTML, which is fine at this data volume; revisit if
   the archive grows to hundreds of nights.

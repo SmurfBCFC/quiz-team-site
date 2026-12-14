@@ -160,19 +160,21 @@ test.describe('Results archive without JavaScript', () => {
 
 test.describe('Results archive on narrow screens', () => {
   for (const path of ['/', '/results']) {
-    test(`${path} has no horizontal overflow at 320px`, async ({ page }) => {
-      await page.setViewportSize({ width: 320, height: 720 });
-      await page.goto(path);
-      // Open every details element so round tables are measured too.
-      await page.locator('details').evaluateAll((all) =>
-        all.forEach((d) => d.setAttribute('open', ''))
-      );
+    for (const width of [320, 390]) {
+      test(`${path} has no horizontal overflow at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 720 });
+        await page.goto(path);
+        // Open every details element so round tables are measured too.
+        await page.locator('details').evaluateAll((all) =>
+          all.forEach((d) => d.setAttribute('open', ''))
+        );
 
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-    });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+    }
   }
 
   test('filter panel has a tappable summary on phones only', async ({ page, isMobile }) => {

@@ -1,5 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import type { ResultFacts } from './results';
+import { comparators, type ResultFacts } from './results';
 
 export type ResultWithVenue = CollectionEntry<'results'> & {
   venue: CollectionEntry<'venues'>;
@@ -40,5 +40,5 @@ export async function loadResults(): Promise<ResultWithVenue[]> {
     })
   );
 
-  return withVenues.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return withVenues.sort((a, b) => comparators.newest(a.facts, b.facts));
 }

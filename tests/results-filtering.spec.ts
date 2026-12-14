@@ -217,6 +217,18 @@ test.describe('Links to a single night', () => {
     expect(search(page)).toBe('');
   });
 
+  test('ignore a malformed hash without breaking the page', async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+
+    await page.goto('/results?finish=win#%E0');
+    await page.evaluate(() => (location.hash = '%E0%A4'));
+    await choose(page, 'Finish', 'outside');
+
+    expect(await visibleIds(page)).toEqual([D, H]);
+    expect(errors).toEqual([]);
+  });
+
   test('ignore a hash that is not a result', async ({ page }) => {
     await page.goto('/results?finish=win#all-time-heading');
     expect(search(page)).toBe('?finish=win');
