@@ -41,21 +41,21 @@ const detailsLabel =
   data-position={outcome?.position}
   data-tied={outcome && String(outcome.tied)}
   data-total-teams={outcome?.totalTeams}
-  class="scroll-mt-6 rounded-xl border border-slate-800 bg-slate-900 p-4 shadow-sm sm:p-6"
+  class="scroll-mt-6 rounded-xl border border-base-800 bg-base-900 p-4 shadow-sm sm:p-6"
 >
   <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
     <div class="min-w-0">
       <h3 id={headingId} class="text-xl font-bold text-white sm:text-2xl">
         {venue.data.name}
       </h3>
-      <time datetime={facts.date.toISOString()} class="text-sm text-slate-400">
+      <time datetime={facts.date.toISOString()} class="text-sm text-base-400">
         {formatDate(facts.date)}
       </time>
     </div>
     {badge && (
       <p
         data-testid="podium-badge"
-        class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-sm font-semibold text-amber-300"
+        class="inline-flex items-center gap-1.5 rounded-full border border-accent-400/40 bg-accent-400/10 px-3 py-1 text-sm font-semibold text-accent-300"
       >
         <span aria-hidden="true">{badge.medal}</span>
         {badge.label}
@@ -65,41 +65,41 @@ const detailsLabel =
 
   {outcome ? (
     <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <div class="rounded-lg bg-slate-950/60 p-3 sm:p-4">
-        <dt class="text-xs uppercase tracking-wider text-slate-400">Score</dt>
-        <dd class="mt-1 text-xl font-bold text-amber-400 sm:text-2xl">
+      <div class="rounded-lg bg-base-950/60 p-3 sm:p-4">
+        <dt class="text-xs uppercase tracking-wider text-base-400">Score</dt>
+        <dd class="mt-1 text-xl font-bold text-accent-400 sm:text-2xl">
           {formatScore(outcome.score)} / {outcome.maxScore}
-          <span class="block text-sm font-normal text-slate-400">{formatPct(pct!)}</span>
+          <span class="block text-sm font-normal text-base-400">{formatPct(pct!)}</span>
         </dd>
       </div>
-      <div class="rounded-lg bg-slate-950/60 p-3 sm:p-4">
-        <dt class="text-xs uppercase tracking-wider text-slate-400">Finish</dt>
+      <div class="rounded-lg bg-base-950/60 p-3 sm:p-4">
+        <dt class="text-xs uppercase tracking-wider text-base-400">Finish</dt>
         <dd class="mt-1 text-xl font-bold text-white sm:text-2xl">
           <span aria-hidden="true">{finish!.text}</span>
           <span class="sr-only">{finish!.label}</span>
-          <span class="block text-sm font-normal text-slate-400">
+          <span class="block text-sm font-normal text-base-400">
             of {outcome.totalTeams}
           </span>
         </dd>
       </div>
       {bestRound && (
-        <div class="col-span-2 rounded-lg bg-slate-950/60 p-3 sm:col-span-1 sm:p-4">
-          <dt class="text-xs uppercase tracking-wider text-slate-400">Best round</dt>
-          <dd class="mt-1 break-words text-base font-medium text-slate-200">
+        <div class="col-span-2 rounded-lg bg-base-950/60 p-3 sm:col-span-1 sm:p-4">
+          <dt class="text-xs uppercase tracking-wider text-base-400">Best round</dt>
+          <dd class="mt-1 break-words text-base font-medium text-base-200">
             {bestRound}
           </dd>
         </div>
       )}
     </dl>
   ) : (
-    <p data-testid="score-pending" class="mt-5 rounded-lg bg-slate-950/60 p-3 text-base font-medium text-slate-300 sm:p-4">
+    <p data-testid="score-pending" class="mt-5 rounded-lg bg-base-950/60 p-3 text-base font-medium text-base-300 sm:p-4">
       Score pending
     </p>
   )}
 
   {(hasRounds || notes) && (
-    <details class="mt-4 rounded-lg border border-slate-800">
-      <summary class="flex min-h-11 cursor-pointer items-center px-3 text-sm sm:px-4 font-semibold text-amber-400 hover:text-amber-300">
+    <details class="mt-4 rounded-lg border border-base-800">
+      <summary class="flex min-h-11 cursor-pointer items-center px-3 text-sm sm:px-4 font-semibold text-accent-400 hover:text-accent-300">
         {detailsLabel}
       </summary>
       <div class="space-y-4 px-3 pb-4 sm:px-4">
@@ -109,7 +109,7 @@ const detailsLabel =
               Round scores at {venue.data.name}, {formatDate(facts.date)}
             </caption>
             <thead>
-              <tr class="border-b border-slate-800 text-left text-xs uppercase tracking-wider text-slate-400">
+              <tr class="border-b border-base-800 text-left text-xs uppercase tracking-wider text-base-400">
                 <th scope="col" class="py-2 pr-2 font-medium">Round</th>
                 <th scope="col" class="w-16 py-2 text-right font-medium">Score</th>
                 <th scope="col" class="w-12 py-2 text-right font-medium">%</th>
@@ -117,14 +117,14 @@ const detailsLabel =
             </thead>
             <tbody>
               {rounds!.map((round) => (
-                <tr class="border-b border-slate-800/60 last:border-0">
-                  <th scope="row" class="hyphens-auto break-words py-2 pr-2 text-left font-normal text-slate-200">
+                <tr class="border-b border-base-800/60 last:border-0">
+                  <th scope="row" class="hyphens-auto break-words py-2 pr-2 text-left font-normal text-base-200">
                     {round.name}
                   </th>
-                  <td class="py-2 text-right tabular-nums text-slate-200">
-                    {formatScore(round.score)}<span class="text-slate-400"> / {round.max}</span>
+                  <td class="py-2 text-right tabular-nums text-base-200">
+                    {formatScore(round.score)}<span class="text-base-400"> / {round.max}</span>
                   </td>
-                  <td class="py-2 text-right tabular-nums text-slate-400">
+                  <td class="py-2 text-right tabular-nums text-base-400">
                     {formatPct(scorePct(round.score, round.max))}
                   </td>
                 </tr>
@@ -132,7 +132,7 @@ const detailsLabel =
             </tbody>
           </table>
         )}
-        {notes && <p class="text-sm text-slate-300">{notes}</p>}
+        {notes && <p class="text-sm text-base-300">{notes}</p>}
       </div>
     </details>
   )}

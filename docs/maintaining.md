@@ -43,6 +43,15 @@ Tailwind is enabled as a Vite plugin in `astro.config.mjs`. The global styleshee
 `src/styles/global.css` imports Tailwind, and the pages use Tailwind utility
 classes for their layout, spacing, colors, and responsive styles.
 
+The site's colours come from two theme scales defined in `src/styles/global.css`:
+`base` for backgrounds, borders and text, and `accent` for highlights such as
+the site name, scores and links. Use classes such as `bg-base-900` and
+`text-accent-400`, not Tailwind's built-in colours, so the theme stays in one
+place. To change the theme, edit the values in `global.css`, keeping each
+shade's lightness close to the current one so text contrast stays readable.
+The Monopoly property colours in `src/data/ukMonopolyBoard.ts` match the real
+board and are not part of the theme.
+
 ## 4. Add and display quiz results
 
 Quiz data lives in two content collections, defined and validated in
