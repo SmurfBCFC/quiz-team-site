@@ -1,4 +1,4 @@
-# Building and Deploying Quiz Team HQ
+# Building and Deploying THE BIG FACT HUNT
 
 This guide explains how the site is structured, how to run its checks, and how
 to deploy it. It describes the current repository setup; Vercel's connection to
