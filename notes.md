@@ -14,8 +14,10 @@ how a change gets from an idea to the live site.
   what you're looking at.
 - The **Monopoly board** at `/monopoly` is a reference for questions about the
   UK board, with a quiz mode for practice.
-- The **Christmas quiz** at `/christmas-quiz` has 200 festive pub quiz
-  questions in 10 rounds, with each answer hidden until you open it.
+- The **general knowledge quiz** at `/general-knowledge` has 100 classic pub
+  quiz questions in 10 rounds, and the **Christmas quiz** at
+  `/christmas-quiz` has 200 festive ones. Each answer stays hidden until you
+  open it.
 
 ## What it's built with
 

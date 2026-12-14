@@ -5,19 +5,7 @@
  * the shape (round count, 20 per round, no repeats).
  */
 
-export interface QuizQuestion {
-  question: string;
-  answer: string;
-}
-
-export interface QuizRound {
-  /** Used as the round's anchor id, for example /christmas-quiz#films. */
-  slug: string;
-  title: string;
-  questions: readonly QuizQuestion[];
-}
-
-const q = (question: string, answer: string): QuizQuestion => ({ question, answer });
+import { q, type QuizRound } from './quiz';
 
 export const CHRISTMAS_QUIZ: readonly QuizRound[] = [
   {

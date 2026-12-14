@@ -118,11 +118,15 @@ Astro maps files in `src/pages/` to routes:
   `/results?venue=the-local-taproom&sort=score`), so a view can be shared.
   Without JavaScript the page still lists every night, newest first.
 - `src/pages/monopoly.astro` creates `/monopoly`.
-- `src/pages/christmas-quiz.astro` creates `/christmas-quiz`: 200 Christmas
-  questions in 10 rounds of 20. The questions and answers are in
-  `src/data/christmasQuiz.ts`; `src/data/christmasQuiz.test.ts` checks there
-  are 20 per round and no repeats, so update it if the round sizes change. Each
-  answer is in a `<details>` element, so the page needs no JavaScript.
+- `src/pages/christmas-quiz.astro` creates `/christmas-quiz` (200 questions in
+  10 rounds of 20) and `src/pages/general-knowledge.astro` creates
+  `/general-knowledge` (100 questions in 10 rounds of 10). Each quiz's
+  questions are in its own file, `src/data/christmasQuiz.ts` and
+  `src/data/generalKnowledgeQuiz.ts`, using the shared shape in
+  `src/data/quiz.ts`. `src/components/QuizRounds.astro` draws both pages, with
+  each answer in a `<details>` element, so they need no JavaScript.
+  `src/data/quiz.test.ts` checks every quiz's round sizes and that no question
+  repeats; update it if the round sizes change, and add any new quiz to it.
 
 The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
 Its small client-side script powers the colour filters and Quiz Mode; the rest

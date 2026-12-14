@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import QuizRounds from '../components/QuizRounds.astro';
+import { GENERAL_KNOWLEDGE_QUIZ } from '../data/generalKnowledgeQuiz';
+import { allQuestions } from '../data/quiz';
+
+const totalQuestions = allQuestions(GENERAL_KNOWLEDGE_QUIZ).length;
+---
+
+<Layout title="General Knowledge Quiz | THE BIG FACT HUNT">
+  <section class="mb-10">
+    <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+      General Knowledge Quiz
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg text-base-300">
+      {totalQuestions} classic pub quiz questions in {GENERAL_KNOWLEDGE_QUIZ.length} rounds:
+      the ones that come up again and again. Answers stay hidden until you open them.
+    </p>
+  </section>
+
+  <QuizRounds rounds={GENERAL_KNOWLEDGE_QUIZ} />
+</Layout>
