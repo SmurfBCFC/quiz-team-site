@@ -42,17 +42,48 @@ classes for their layout, spacing, colors, and responsive styles.
 
 ## 4. Add and display quiz results
 
-Quiz results are kept as JSON entries under `src/content/results/`. For example,
-`src/content/results/2026-12-01-debut.json` records a date, venue, score, and
-placement.
+Quiz data lives in two content collections, defined and validated in
+`src/content.config.ts`:
 
-The schema in `src/content.config.ts` validates each entry at build time. To add
-a result, create another JSON file in that folder with the same fields and
-valid values. Optional fields such as `bestRound` and `notes` can be omitted.
+- **Venues** are JSON files under `src/content/venues/`. The filename is the
+  venue's slug, for example `the-local-taproom.json` containing
+  `{ "name": "The Local Taproom" }`. An optional `town` can be added.
+- **Results** are JSON files under `src/content/results/`, one per quiz night.
+  For example, `src/content/results/2026-12-01-debut.json`:
 
-The home page (`src/pages/index.astro`) reads the `results` collection, sorts
-entries by date, and displays the newest result. This keeps result data out of
-the page template.
+```json
+{
+  "date": "2026-12-01",
+  "venue": "the-local-taproom",
+  "score": 42,
+  "maxScore": 50,
+  "position": 2,
+  "totalTeams": 14,
+  "bestRound": "80s Music & Film",
+  "notes": "Missed out on first place by half a point on the picture round."
+}
+```
+
+`venue` is the slug of a venue file, so a result at a new venue needs its venue
+file first. Scores may include half points (`41.5`). The optional fields are:
+
+- `tied`: `true` when the finish was shared ("joint 2nd", shown as `=2nd`).
+- `rounds`: a list of `{ "name", "score", "max" }`. Round scores need not add
+  up to the total, because of jokers and bonuses.
+- `bestRound`: the round to highlight. When omitted, the best round is worked
+  out from `rounds`.
+- `notes`: free text about the night.
+
+The build fails when an entry breaks the rules: a position above `totalTeams`,
+a score above `maxScore`, a round score above its max, a repeated round name, a
+score that isn't a whole or half number, or a venue slug with no venue file.
+Pages load results through `loadResults()` in `src/lib/loadResults.ts`, which
+attaches each venue and sorts newest first.
+
+The home page (`src/pages/index.astro`) uses `loadResults()` to display the
+newest result. This keeps result data out of the page template. Terms such as
+*podium* and *best round* are defined in `GLOSSARY.md`, and the reasons behind
+these rules are recorded in `docs/adr/`.
 
 ## 5. Add a page or feature
 

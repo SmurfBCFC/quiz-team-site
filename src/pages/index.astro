@@ -1,12 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { loadResults } from '../lib/loadResults';
 
-const allResults = await getCollection('results');
-const sortedResults = allResults.sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
-const latest = sortedResults[0];
+const [latest] = await loadResults();
 ---
 
 <Layout title="Quiz Team HQ | Weekly Scores & Stats">
@@ -37,7 +33,7 @@ const latest = sortedResults[0];
         class="rounded-xl border border-slate-800 bg-slate-900 p-6 shadow-sm"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="text-2xl font-bold text-white">{latest.data.venue}</h3>
+          <h3 class="text-2xl font-bold text-white">{latest.venue.data.name}</h3>
           <time
             datetime={latest.data.date.toISOString()}
             class="text-sm text-slate-400"
