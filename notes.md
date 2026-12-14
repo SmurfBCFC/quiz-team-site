@@ -18,6 +18,9 @@ how a change gets from an idea to the live site.
   quiz questions in 10 rounds, and the **Christmas quiz** at
   `/christmas-quiz` has 200 festive ones. Each answer stays hidden until you
   open it.
+- The **news quiz** at `/news-quiz` sums up a week's main stories, each
+  linked to the reports it's based on, followed by a round of questions about
+  them. It covers one week and is updated by hand.
 
 ## What it's built with
 

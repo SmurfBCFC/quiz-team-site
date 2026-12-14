@@ -168,7 +168,7 @@ test.describe('Results archive without JavaScript', () => {
 });
 
 test.describe('Results archive on narrow screens', () => {
-  for (const path of ['/', '/results', '/christmas-quiz', '/general-knowledge']) {
+  for (const path of ['/', '/results', '/christmas-quiz', '/general-knowledge', '/news-quiz']) {
     for (const width of [320, 390]) {
       test(`${path} has no horizontal overflow at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 720 });

@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+import QuizRounds from '../components/QuizRounds.astro';
+import { NEWS_WEEK } from '../data/newsQuiz';
+import { formatDate } from '../lib/results';
+
+const from = formatDate(new Date(NEWS_WEEK.from));
+const to = formatDate(new Date(NEWS_WEEK.to));
+---
+
+<Layout title={`News Quiz: ${from} to ${to} | THE BIG FACT HUNT`}>
+  <section class="mb-10">
+    <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">News Quiz</h1>
+    <p class="mt-2 text-lg font-semibold text-accent-400">
+      <time datetime={NEWS_WEEK.from}>{from}</time> to <time datetime={NEWS_WEEK.to}>{to}</time>
+    </p>
+    <p class="mt-4 max-w-2xl text-lg text-base-300">
+      The week’s main stories, then a news round to test yourself. Each story links to the
+      reports it’s based on.
+    </p>
+  </section>
+
+  <section aria-labelledby="stories-heading" class="mb-12">
+    <h2 id="stories-heading" class="mb-4 text-2xl font-bold text-white">The week’s stories</h2>
+    <ol class="space-y-3">
+      {NEWS_WEEK.stories.map((story) => (
+        <li>
+          <article data-testid="news-story" class="rounded-lg border border-base-800 bg-base-900 p-4 sm:p-5">
+            <time datetime={story.date} class="text-xs uppercase tracking-wider text-base-400">
+              {formatDate(new Date(story.date))}
+            </time>
+            <h3 class="mt-1 text-lg font-bold text-white">{story.headline}</h3>
+            <p class="mt-2 text-base-200">{story.summary}</p>
+            <p class="mt-3 text-sm text-base-400">
+              Sources:{' '}
+              {story.sources.map((source, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <a
+                    href={source.url}
+                    rel="noopener"
+                    class="font-semibold text-accent-400 underline underline-offset-4 hover:text-accent-300"
+                  >
+                    {source.name}
+                  </a>
+                </>
+              ))}
+            </p>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <QuizRounds rounds={NEWS_WEEK.rounds} />
+</Layout>
