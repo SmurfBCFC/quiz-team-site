@@ -20,21 +20,60 @@ export const roundSchema = z.object({
   max: z.number().int().positive(),
 });
 
+/**
+ * The fields that record how the night went. A pending result (the quiz has
+ * been played or is about to be, but the score isn't in yet) leaves out all
+ * of them; a scored result gives all of them. See docs/adr/0004.
+ */
+const OUTCOME_FIELDS = ['score', 'maxScore', 'position', 'totalTeams'] as const;
+
 export const resultSchema = z
   .object({
     date: z.coerce.date(),
     venue: reference('venues'),
-    score: halfPointScore,
-    maxScore: z.number().int().positive(),
-    position: z.number().int().positive(),
+    score: halfPointScore.optional(),
+    maxScore: z.number().int().positive().optional(),
+    position: z.number().int().positive().optional(),
     tied: z.boolean().default(false),
-    totalTeams: z.number().int().positive(),
+    totalTeams: z.number().int().positive().optional(),
     rounds: z.array(roundSchema).optional(),
     bestRound: z.string().min(1).optional(),
     notes: z.string().optional(),
   })
   .superRefine((result, ctx) => {
-    if (result.position > result.totalTeams) {
+    const given = OUTCOME_FIELDS.filter((field) => result[field] !== undefined);
+    if (given.length === 0) {
+      // Pending: nothing that depends on the outcome may be set either.
+      for (const field of ['rounds', 'bestRound'] as const) {
+        if (result[field] !== undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [field],
+            message: `${field} needs a score: a pending result has no outcome yet`,
+          });
+        }
+      }
+      if (result.tied) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tied'],
+          message: 'tied needs a finish: a pending result has no outcome yet',
+        });
+      }
+      return;
+    }
+    if (given.length < OUTCOME_FIELDS.length) {
+      for (const field of OUTCOME_FIELDS.filter((f) => result[f] === undefined)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [field],
+          message: `${field} is required once any of ${OUTCOME_FIELDS.join(', ')} is given`,
+        });
+      }
+      return;
+    }
+
+    if (result.position! > result.totalTeams!) {
       ctx.addIssue({
         code: 'custom',
         path: ['position'],
@@ -42,7 +81,7 @@ export const resultSchema = z
       });
     }
 
-    if (result.score > result.maxScore) {
+    if (result.score! > result.maxScore!) {
       ctx.addIssue({
         code: 'custom',
         path: ['score'],

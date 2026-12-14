@@ -4,7 +4,8 @@ import { loadResults } from '../lib/loadResults';
 import { deriveBestRound, formatDate, formatFinish, formatScore } from '../lib/results';
 
 const [latest] = await loadResults();
-const finish = latest && formatFinish(latest.data.position, latest.data.tied);
+const outcome = latest?.facts.outcome;
+const finish = outcome && formatFinish(outcome.position, outcome.tied);
 const bestRound = latest && deriveBestRound(latest.data);
 ---
 
@@ -45,34 +46,43 @@ const bestRound = latest && deriveBestRound(latest.data);
           </time>
         </div>
 
-        <dl class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <div class="rounded-lg bg-slate-950/60 p-4">
-            <dt class="text-xs uppercase tracking-wider text-slate-400">Score</dt>
-            <dd class="mt-1 text-2xl font-bold text-amber-400">
-              {formatScore(latest.data.score)} / {latest.data.maxScore}
-            </dd>
-          </div>
-          <div class="rounded-lg bg-slate-950/60 p-4">
-            <dt class="text-xs uppercase tracking-wider text-slate-400">Finish</dt>
-            <dd class="mt-1 text-2xl font-bold text-white">
-              <span aria-hidden="true">{finish!.text}</span>
-              <span class="sr-only">{finish!.label}</span>{' '}
-              <span class="text-sm font-normal text-slate-400">
-                of {latest.data.totalTeams}
-              </span>
-            </dd>
-          </div>
-          {bestRound && (
-            <div class="col-span-2 rounded-lg bg-slate-950/60 p-4 sm:col-span-1">
-              <dt class="text-xs uppercase tracking-wider text-slate-400">
-                Best Round
-              </dt>
-              <dd class="mt-1 text-base font-medium text-slate-200">
-                {bestRound}
+        {outcome ? (
+          <dl class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div class="rounded-lg bg-slate-950/60 p-4">
+              <dt class="text-xs uppercase tracking-wider text-slate-400">Score</dt>
+              <dd class="mt-1 text-2xl font-bold text-amber-400">
+                {formatScore(outcome.score)} / {outcome.maxScore}
               </dd>
             </div>
-          )}
-        </dl>
+            <div class="rounded-lg bg-slate-950/60 p-4">
+              <dt class="text-xs uppercase tracking-wider text-slate-400">Finish</dt>
+              <dd class="mt-1 text-2xl font-bold text-white">
+                <span aria-hidden="true">{finish!.text}</span>
+                <span class="sr-only">{finish!.label}</span>{' '}
+                <span class="text-sm font-normal text-slate-400">
+                  of {outcome.totalTeams}
+                </span>
+              </dd>
+            </div>
+            {bestRound && (
+              <div class="col-span-2 rounded-lg bg-slate-950/60 p-4 sm:col-span-1">
+                <dt class="text-xs uppercase tracking-wider text-slate-400">
+                  Best Round
+                </dt>
+                <dd class="mt-1 text-base font-medium text-slate-200">
+                  {bestRound}
+                </dd>
+              </div>
+            )}
+          </dl>
+        ) : (
+          <p
+            data-testid="score-pending"
+            class="mt-6 rounded-lg bg-slate-950/60 p-4 text-lg font-medium text-slate-300"
+          >
+            Score pending
+          </p>
+        )}
 
         {latest.data.notes && (
           <p class="mt-4 text-sm text-slate-300">{latest.data.notes}</p>

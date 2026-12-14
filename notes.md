@@ -68,6 +68,11 @@ Both folders start empty, with a `.gitkeep` file so Git keeps them; until the
 first result is added, the site shows "No quiz results logged yet.". Complete
 examples, using every optional field, are in `tests/fixtures/content/`.
 
+To add a quiz before the score is in, give only `date` and `venue`. The
+result is **pending**: the site shows "Score pending" and leaves it out of the
+stats. Add `score`, `maxScore`, `position` and `totalTeams` to the same file
+afterwards; the build fails if only some of the four are given.
+
 `venue` is the slug of a venue file, so a result at a new venue needs its venue
 file first. Scores may include half points (`41.5`). The optional fields are:
 
@@ -80,7 +85,8 @@ file first. Scores may include half points (`41.5`). The optional fields are:
 
 The build fails when an entry breaks the rules: a position above `totalTeams`,
 a score above `maxScore`, a round score above its max, a repeated round name, a
-score that isn't a whole or half number, or a venue slug with no venue file.
+score that isn't a whole or half number, only some of the four score and
+finish fields, rounds on a pending result, or a venue slug with no venue file.
 Pages load results through `loadResults()` in `src/lib/loadResults.ts`, which
 attaches each venue and sorts newest first.
 

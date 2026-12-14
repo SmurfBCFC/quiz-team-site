@@ -1,5 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import { comparators, type ResultFacts } from './results';
+import { comparators, type Outcome, type ResultFacts } from './results';
 
 export type ResultWithVenue = CollectionEntry<'results'> & {
   venue: CollectionEntry<'venues'>;
@@ -27,15 +27,15 @@ export async function loadResults(): Promise<ResultWithVenue[]> {
         );
       }
       const { date, score, maxScore, position, tied, totalTeams } = result.data;
-      const facts: ResultFacts = {
-        date,
-        venue: venue.id,
-        score,
-        maxScore,
-        position,
-        tied,
-        totalTeams,
-      };
+      // The schema allows all four outcome fields or none (pending).
+      const outcome: Outcome | undefined =
+        score !== undefined &&
+        maxScore !== undefined &&
+        position !== undefined &&
+        totalTeams !== undefined
+          ? { score, maxScore, position, tied, totalTeams }
+          : undefined;
+      const facts: ResultFacts = { date, venue: venue.id, outcome };
       return { ...result, venue, facts };
     })
   );

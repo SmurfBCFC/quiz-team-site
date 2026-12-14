@@ -4,8 +4,15 @@ Terms used across the site, its content and its tests.
 
 **Result**
 One quiz night the team played: date, venue, score, finish and optional
-rounds and notes. Stored as one JSON file in `src/content/results/`; its
+rounds and notes. A result may be **pending** until the score is in. Stored as one JSON file in `src/content/results/`; its
 filename (without `.json`) is its id. Avoid: "fixture", "game", "match".
+
+**Pending result**
+A result whose score isn't in yet: only `date` and `venue` are set. Shown as
+"Score pending". Left out of every stat and of the finish filter, and sorted
+after scored results when sorting by score or finish. Becomes a scored result
+when `score`, `maxScore`, `position` and `totalTeams` are added to the same
+file.
 
 **Venue**
 The pub or bar hosting a quiz. Stored once in `src/content/venues/`; its
