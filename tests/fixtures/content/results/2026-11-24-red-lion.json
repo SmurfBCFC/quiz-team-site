@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-24",
+  "venue": "the-red-lion",
+  "score": 38.5,
+  "maxScore": 50,
+  "position": 1,
+  "totalTeams": 10,
+  "rounds": [
+    { "name": "Geography", "score": 7.5, "max": 10 },
+    { "name": "History", "score": 9.5, "max": 10 },
+    { "name": "Music", "score": 7, "max": 10 },
+    { "name": "Food & Drink", "score": 6.5, "max": 10 },
+    { "name": "Wipeout", "score": 8, "max": 10 }
+  ]
+}

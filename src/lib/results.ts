@@ -1,0 +1,249 @@
+/**
+ * Pure results logic shared by page frontmatter (build time) and the
+ * `/results` filter script (browser). No Astro imports: everything here must
+ * run in both places. Terms follow GLOSSARY.md.
+ */
+
+/** The facts about one result that formatting, filtering and sorting need. */
+export interface ResultFacts {
+  date: Date;
+  /** Venue slug: the venue entry's id. */
+  venue: string;
+  score: number;
+  maxScore: number;
+  position: number;
+  tied: boolean;
+  totalTeams: number;
+}
+
+export interface Round {
+  name: string;
+  score: number;
+  max: number;
+}
+
+export type FinishCategory = 'win' | 'podium' | 'outside';
+export type FinishFilter = FinishCategory;
+export type SortKey = 'newest' | 'oldest' | 'score' | 'finish';
+
+export const SORT_KEYS: readonly SortKey[] = ['newest', 'oldest', 'score', 'finish'];
+export const FINISH_FILTERS: readonly FinishFilter[] = ['win', 'podium', 'outside'];
+export const DEFAULT_SORT: SortKey = 'newest';
+
+/* ------------------------------------------------------------------ */
+/* Formatting                                                          */
+/* ------------------------------------------------------------------ */
+
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 22 → "22nd". */
+export function ordinal(n: number): string {
+  const lastTwo = n % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
+}
+
+/** A finish for display ("=2nd") and for screen readers ("joint 2nd"). */
+export function formatFinish(
+  position: number,
+  tied: boolean
+): { text: string; label: string } {
+  const place = ordinal(position);
+  return tied
+    ? { text: `=${place}`, label: `joint ${place}` }
+    : { text: place, label: place };
+}
+
+/** Score as a percentage of the max, unrounded. */
+export function scorePct(score: number, max: number): number {
+  return (score / max) * 100;
+}
+
+/** "84%": a score percentage rounded to a whole number for display. */
+export function formatPct(pct: number): string {
+  return `${Math.round(pct)}%`;
+}
+
+/** Whole scores as "42", half scores as "41.5". */
+export function formatScore(score: number): string {
+  return Number.isInteger(score) ? String(score) : score.toFixed(1);
+}
+
+const MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+] as const;
+
+/**
+ * "1 Dec 2026", always in UTC. Month names are fixed rather than taken from
+ * Intl, whose en-GB output varies between runtimes ("Sep" vs "Sept").
+ */
+export function formatDate(date: Date): string {
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+/** The result's year, in UTC. */
+export function yearOf(date: Date): number {
+  return date.getUTCFullYear();
+}
+
+/* ------------------------------------------------------------------ */
+/* Derived facts                                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The best round: the `bestRound` override when set, otherwise the round with
+ * the highest score % (the earliest such round on a tie), otherwise none.
+ */
+export function deriveBestRound(entry: {
+  bestRound?: string;
+  rounds?: readonly Round[];
+}): string | undefined {
+  if (entry.bestRound) return entry.bestRound;
+  if (!entry.rounds?.length) return undefined;
+
+  let best = entry.rounds[0];
+  for (const round of entry.rounds.slice(1)) {
+    if (scorePct(round.score, round.max) > scorePct(best.score, best.max)) {
+      best = round;
+    }
+  }
+  return best.name;
+}
+
+/** Win = 1st, podium = 2nd or 3rd, outside = the rest. Ties count the same. */
+export function finishCategory(position: number): FinishCategory {
+  if (position === 1) return 'win';
+  if (position <= 3) return 'podium';
+  return 'outside';
+}
+
+/* ------------------------------------------------------------------ */
+/* Sorting                                                             */
+/* ------------------------------------------------------------------ */
+
+type Comparator = (a: ResultFacts, b: ResultFacts) => number;
+
+const newestFirst: Comparator = (a, b) => b.date.valueOf() - a.date.valueOf();
+
+/** Comparators for each sort. Every tie falls back to newest first. */
+export const comparators: Record<SortKey, Comparator> = {
+  newest: newestFirst,
+  oldest: (a, b) => a.date.valueOf() - b.date.valueOf() || newestFirst(a, b),
+  score: (a, b) =>
+    scorePct(b.score, b.maxScore) - scorePct(a.score, a.maxScore) ||
+    newestFirst(a, b),
+  finish: (a, b) =>
+    a.position - b.position ||
+    b.totalTeams - a.totalTeams ||
+    newestFirst(a, b),
+};
+
+/** A sorted copy; the input is left untouched. */
+export function sortResults<T extends ResultFacts>(results: readonly T[], sort: SortKey): T[] {
+  return [...results].sort(comparators[sort]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Filtering                                                           */
+/* ------------------------------------------------------------------ */
+
+export interface ArchiveFilters {
+  venue?: string;
+  year?: number;
+  finish?: FinishFilter;
+}
+
+/** True when the result passes every filter that is set (AND). */
+export function matchesFilters(result: ResultFacts, filters: ArchiveFilters): boolean {
+  if (filters.venue !== undefined && result.venue !== filters.venue) return false;
+  if (filters.year !== undefined && yearOf(result.date) !== filters.year) return false;
+
+  if (filters.finish !== undefined) {
+    const category = finishCategory(result.position);
+    switch (filters.finish) {
+      case 'win':
+        return category === 'win';
+      case 'podium':
+        return category === 'win' || category === 'podium';
+      case 'outside':
+        return category === 'outside';
+    }
+  }
+  return true;
+}
+
+/* ------------------------------------------------------------------ */
+/* URL state                                                           */
+/* ------------------------------------------------------------------ */
+
+export interface ArchiveQuery extends ArchiveFilters {
+  sort: SortKey;
+}
+
+/** The values the archive actually contains; anything else is invalid. */
+export interface ArchiveOptions {
+  venues: readonly string[];
+  years: readonly number[];
+}
+
+/**
+ * Reads `?venue&year&finish&sort`. Unknown or invalid values are treated as
+ * the default (no filter, newest first).
+ */
+export function parseQuery(params: URLSearchParams, options: ArchiveOptions): ArchiveQuery {
+  const query: ArchiveQuery = { sort: DEFAULT_SORT };
+
+  const venue = params.get('venue');
+  if (venue !== null && options.venues.includes(venue)) query.venue = venue;
+
+  const yearParam = params.get('year');
+  if (yearParam !== null && /^\d{4}$/.test(yearParam)) {
+    const year = Number(yearParam);
+    if (options.years.includes(year)) query.year = year;
+  }
+
+  const finish = params.get('finish');
+  if (finish !== null && (FINISH_FILTERS as readonly string[]).includes(finish)) {
+    query.finish = finish as FinishFilter;
+  }
+
+  const sort = params.get('sort');
+  if (sort !== null && (SORT_KEYS as readonly string[]).includes(sort)) {
+    query.sort = sort as SortKey;
+  }
+
+  return query;
+}
+
+/**
+ * The query as a search string ("?venue=x&sort=score"), leaving out defaults.
+ * Returns "" for the default view.
+ */
+export function serializeQuery(query: ArchiveQuery): string {
+  const params = new URLSearchParams();
+  if (query.venue !== undefined) params.set('venue', query.venue);
+  if (query.year !== undefined) params.set('year', String(query.year));
+  if (query.finish !== undefined) params.set('finish', query.finish);
+  if (query.sort !== DEFAULT_SORT) params.set('sort', query.sort);
+
+  const search = params.toString();
+  return search ? `?${search}` : '';
+}
+
+/** How many filters are set, for the mobile "Filter & sort (2 active)" label. */
+export function activeFilterCount(query: ArchiveQuery): number {
+  return (
+    Number(query.venue !== undefined) +
+    Number(query.year !== undefined) +
+    Number(query.finish !== undefined) +
+    Number(query.sort !== DEFAULT_SORT)
+  );
+}

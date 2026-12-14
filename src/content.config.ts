@@ -71,13 +71,20 @@ export const resultSchema = z
     });
   });
 
+/**
+ * Where the collections are read from. Playwright sets QUIZ_CONTENT_DIR to
+ * tests/fixtures/content so tests run against known data; every other build
+ * reads the real content in src/content.
+ */
+const contentDir = process.env.QUIZ_CONTENT_DIR ?? './src/content';
+
 const venues = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/venues' }),
+  loader: glob({ pattern: '**/*.json', base: `${contentDir}/venues` }),
   schema: venueSchema,
 });
 
 const results = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/results' }),
+  loader: glob({ pattern: '**/*.json', base: `${contentDir}/results` }),
   schema: resultSchema,
 });
 

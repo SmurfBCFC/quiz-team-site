@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-01",
+  "venue": "the-local-taproom",
+  "score": 42,
+  "maxScore": 50,
+  "position": 2,
+  "totalTeams": 14,
+  "rounds": [
+    { "name": "General Knowledge", "score": 8, "max": 10 },
+    { "name": "Picture Round", "score": 10, "max": 10 },
+    { "name": "80s Music & Film", "score": 9, "max": 10 },
+    { "name": "Sport", "score": 7, "max": 10 },
+    { "name": "Science", "score": 8, "max": 10 }
+  ],
+  "bestRound": "80s Music & Film",
+  "notes": "Missed out on first place by half a point on the picture round."
+}

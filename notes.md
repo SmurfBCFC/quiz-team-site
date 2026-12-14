@@ -115,20 +115,48 @@ Astro writes the production site to `dist/`. Preview that build locally with:
 npm run preview
 ```
 
+Unit tests use Vitest. They live next to the code they test (`*.test.ts` in
+`src/`) and cover the shared results logic in `src/lib/results.ts` and the
+validation rules in `src/content.config.ts`. Run them with:
+
+```sh
+npm test
+```
+
 Browser tests are in `tests/` and are configured by `playwright.config.ts`.
-Playwright starts a built Astro preview server for the tests. Run the full
-configured browser suite with:
+Playwright builds the site and starts an Astro preview server for the tests.
+Run the full configured browser suite with:
 
 ```sh
 npx playwright test
 ```
 
-The tests cover the homepage and the interactive Monopoly page. To run only
-Chromium, as CI does:
+The tests cover the homepage and the interactive Monopoly page, in three
+desktop browsers and on two phone sizes (Pixel 7 and iPhone 14). To run only
+Chromium and the Pixel 7, as CI does:
 
 ```sh
-npx playwright test --project=chromium
+npx playwright test --project=chromium --project=mobile-chrome
 ```
+
+Browser tests run against fixture data in `tests/fixtures/content/`, not the
+real results, so they can check filtering and sorting against known entries.
+Playwright sets `QUIZ_CONTENT_DIR=./tests/fixtures/content` for its build.
+That build gets its own cache and output folder under
+`node_modules/.astro-fixtures/`, so it never mixes with the real site in
+`dist/`. The latest fixture result matches the real debut night, which keeps
+the homepage test meaningful.
+
+To look at the fixture site yourself:
+
+```sh
+QUIZ_CONTENT_DIR=./tests/fixtures/content npm run build
+QUIZ_CONTENT_DIR=./tests/fixtures/content npm run preview
+```
+
+The Playwright server command passes `--ignore-lock` to `astro preview`.
+When Astro detects that an AI agent is running it, `preview` otherwise moves
+to the background, and Playwright reports that the server exited early.
 
 If needed, install the browser binaries locally with:
 
