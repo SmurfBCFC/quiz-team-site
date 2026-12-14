@@ -43,3 +43,19 @@ Before considering any feature or refactor complete:
 1. TypeScript and Astro build cleanly with zero errors: `npm run build`
 2. All Playwright tests pass against the built or preview server: `npx playwright test`
 3. No hardcoded quiz data inside page templates—use Content Collections.
+
+---
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `SmurfBCFC/quiz-team-site`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
