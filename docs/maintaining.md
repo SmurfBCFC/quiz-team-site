@@ -139,7 +139,9 @@ deleted later. Only add photos everyone in them is happy to have online.
 ```
 
 `alt` describes the photo for screen readers and is required; `caption` is
-optional and shown under the photo. Then run `npm test` **before committing**:
+optional and shown under the photo. An optional `title` beside `photos`
+(for example `"title": "The Courtyard Xmas Quiz"`) replaces the venue name as
+the night's heading on `/photos`. Then run `npm test` **before committing**:
 it fails if any photo still has a GPS location (`src/lib/photoLocation.ts`).
 The build fails if the JSON file's name doesn't match a result, or a `src`
 path is wrong.

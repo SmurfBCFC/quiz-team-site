@@ -140,6 +140,8 @@ const photos = defineCollection({
   loader: glob({ pattern: '*.json', base: `${contentDir}/photos` }),
   schema: ({ image }) =>
     z.object({
+      /** Heading on /photos, such as "The Courtyard Xmas Quiz". Default: the venue name. */
+      title: z.string().min(1).optional(),
       photos: z
         .array(
           z.object({
