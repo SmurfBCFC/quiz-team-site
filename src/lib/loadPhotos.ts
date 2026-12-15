@@ -6,6 +6,8 @@ export type Photo = CollectionEntry<'photos'>['data']['photos'][number];
 /** One quiz night's photos, with the result they belong to. */
 export interface PhotoNight {
   result: ResultWithVenue;
+  /** The heading for the night: the photos file's title, else the venue name. */
+  title: string;
   photos: Photo[];
 }
 
@@ -30,9 +32,11 @@ export async function loadPhotoNights(results: readonly ResultWithVenue[]): Prom
     }
   }
 
-  const photosById = new Map(entries.map((entry) => [entry.id, entry.data.photos]));
+  const dataById = new Map(entries.map((entry) => [entry.id, entry.data]));
   return results.flatMap((result) => {
-    const photos = photosById.get(result.id);
-    return photos ? [{ result, photos }] : [];
+    const data = dataById.get(result.id);
+    return data
+      ? [{ result, title: data.title ?? result.venue.data.name, photos: data.photos }]
+      : [];
   });
 }
