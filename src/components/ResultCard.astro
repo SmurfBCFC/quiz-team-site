@@ -13,9 +13,11 @@ import {
 
 interface Props {
   result: ResultWithVenue;
+  /** How many photos the night has on /photos; no link when 0. */
+  photoCount?: number;
 }
 
-const { result } = Astro.props;
+const { result, photoCount = 0 } = Astro.props;
 const { id, venue, facts } = result;
 const { rounds, notes } = result.data;
 
@@ -139,5 +141,15 @@ const detailsLabel =
         {notes && <p class="text-sm text-base-300">{notes}</p>}
       </div>
     </details>
+  )}
+
+  {photoCount > 0 && (
+    <a
+      href={`/photos#${id}`}
+      data-testid="photos-link"
+      class="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent-400 underline underline-offset-4 hover:text-accent-300"
+    >
+      {photoCount === 1 ? '1 photo' : `${photoCount} photos`}<span class="sr-only"> from {venue.data.name}, {formatDate(facts.date)}</span>
+    </a>
   )}
 </article>

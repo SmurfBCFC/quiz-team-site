@@ -111,6 +111,44 @@ newest result. This keeps result data out of the page template. Terms such as
 *podium* and *best round* are defined in `GLOSSARY.md`, and the reasons behind
 these rules are recorded in `docs/adr/`.
 
+### Add photos from a quiz night
+
+The repo is public: a photo is public as soon as it is pushed, even if it is
+deleted later. Only add photos everyone in them is happy to have online.
+
+1. **Prepare the photos.** Export them as JPEG (iPhone HEIC photos won't
+   build), about 2,000 pixels on the long side, **with the location
+   removed**. On a Mac, in Photos choose File > Export and untick "Location";
+   on an iPhone, tap Options on the share sheet and turn off Location.
+2. **Copy them** into a folder named after the night's result, for example
+   `src/content/photos/2026-12-14-the-courtyard/`.
+3. **List them** in a JSON file with the same name beside the folder,
+   `src/content/photos/2026-12-14-the-courtyard.json`, in the order to show
+   them:
+
+```json
+{
+  "photos": [
+    {
+      "src": "./2026-12-14-the-courtyard/team.jpg",
+      "alt": "The team at a table, holding up the answer sheet",
+      "caption": "Fourth out of 22"
+    }
+  ]
+}
+```
+
+`alt` describes the photo for screen readers and is required; `caption` is
+optional and shown under the photo. Then run `npm test` **before committing**:
+it fails if any photo still has a GPS location (`src/lib/photoLocation.ts`).
+The build fails if the JSON file's name doesn't match a result, or a `src`
+path is wrong.
+
+`/photos` (`src/pages/photos.astro`) shows each night with photos, newest
+first, using `loadPhotoNights()` from `src/lib/loadPhotos.ts`. The result's
+card on `/results` links to them. The site serves resized copies, never the
+original files. See `docs/adr/0006-photos.md`.
+
 ## 5. Add a page or feature
 
 Astro maps files in `src/pages/` to routes:

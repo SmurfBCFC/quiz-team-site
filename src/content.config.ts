@@ -131,4 +131,26 @@ const results = defineCollection({
   schema: resultSchema,
 });
 
-export const collections = { venues, results };
+/**
+ * Photos from one quiz night. The file is named after the result it belongs
+ * to (`2026-12-14-the-courtyard.json`), and each `src` is a path relative to
+ * that file, usually a folder of the same name beside it. See docs/adr/0006.
+ */
+const photos = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${contentDir}/photos` }),
+  schema: ({ image }) =>
+    z.object({
+      photos: z
+        .array(
+          z.object({
+            src: image(),
+            /** What the photo shows, for screen readers. Required. */
+            alt: z.string().min(1),
+            caption: z.string().min(1).optional(),
+          })
+        )
+        .min(1),
+    }),
+});
+
+export const collections = { venues, results, photos };

@@ -14,6 +14,11 @@ after scored results when sorting by score or finish. Becomes a scored result
 when `score`, `position` and `totalTeams` (and `maxScore`, if known) are added
 to the same file.
 
+**Photos**
+Pictures from one result's quiz night, shown on `/photos`. Stored as one JSON
+file in `src/content/photos/` named after the result, listing each photo's
+file, alt text and optional caption.
+
 **Venue**
 The pub or bar hosting a quiz. Stored once in `src/content/venues/`; its
 filename is its slug (for example `the-local-taproom`), which results

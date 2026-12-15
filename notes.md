@@ -12,6 +12,9 @@ how a change gets from an idea to the live site.
   stats such as wins, podium finishes and average score. You can filter the
   nights by venue, year and finish, sort them, and share a link to exactly
   what you're looking at.
+- The **photos page** at `/photos` shows pictures from our quiz nights,
+  grouped by night, newest first. A night with photos links to them from its
+  result.
 - The **Monopoly board** at `/monopoly` is a reference for questions about the
   UK board, with a quiz mode for practice.
 - The **general knowledge quiz** at `/general-knowledge` has 100 classic pub

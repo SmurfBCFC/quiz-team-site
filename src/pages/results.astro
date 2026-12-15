@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import ResultCard from '../components/ResultCard.astro';
 import { loadResults } from '../lib/loadResults';
+import { loadPhotoNights } from '../lib/loadPhotos';
 import {
   distinctYears,
   FINISH_FILTER_LABELS,
@@ -11,6 +12,9 @@ import {
 } from '../lib/results';
 
 const results = await loadResults();
+const photoCounts = new Map(
+  (await loadPhotoNights(results)).map(({ result, photos }) => [result.id, photos.length])
+);
 const summary = summarize(results.map((r) => r.facts));
 // The score % stats need at least one night with a max score.
 const summaryStats: [string, string][] = summary
@@ -143,7 +147,7 @@ const labelClass = 'mb-1 block text-xs uppercase tracking-wider text-base-400';
         <p id="results-status" role="status" class="mb-4 text-sm text-base-400"></p>
 
         <div id="results-list" class="space-y-4">
-          {results.map((result) => <ResultCard result={result} />)}
+          {results.map((result) => <ResultCard result={result} photoCount={photoCounts.get(result.id)} />)}
         </div>
       </section>
     </>
