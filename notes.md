@@ -26,6 +26,21 @@ how a change gets from an idea to the live site.
   linked to the reports it's based on, followed by a round of questions about
   them. It covers one week and is updated by hand.
 
+## Put it on your phone
+
+The site can sit on your phone's home screen like an app, with its own
+"Fact Hunt" icon, opening full screen without the browser's address bar.
+
+- **iPhone:** open [thebigfacthunt.com](https://thebigfacthunt.com) in
+  Safari, tap the Share button (the square with an arrow), then **Add to Home
+  Screen** and **Add**. If you opened the link from another app, such as
+  WhatsApp, choose "Open in Safari" first.
+- **Android:** open it in Chrome, tap the ⋮ menu, then **Add to Home screen**
+  or **Install app**.
+
+It is the same website, so it's always up to date: there is nothing to update
+or download from an app store.
+
 ## What it's built with
 
 The site is made with [Astro](https://astro.build), which turns the site's

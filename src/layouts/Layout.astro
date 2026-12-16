@@ -26,11 +26,24 @@ const navLinks = [
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{title}</title>
+    <!--
+      Installable from Safari ("Add to Home Screen") and Chrome: the manifest
+      gives the name, icons and full-screen launch. The status bar is
+      translucent over the page, so the header pads itself below it
+      (.safe-top in global.css).
+    -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#000c06" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Fact Hunt" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body class="min-h-screen bg-base-950 text-base-100 antialiased">
-    <header class="border-b border-base-800 bg-base-900/60">
+    <header class="safe-top border-b border-base-800 bg-base-900/60">
       <div class={`mx-auto flex ${containerWidth} flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6 sm:py-4`}>
         <a href="/" class="text-lg font-bold tracking-tight text-accent-400">
           THE BIG FACT HUNT
