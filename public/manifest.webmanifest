@@ -1,0 +1,15 @@
+{
+  "name": "The Big Fact Hunt",
+  "short_name": "Fact Hunt",
+  "description": "Quiz results, photos and practice quizzes from The Big Fact Hunt pub quiz team.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000c06",
+  "theme_color": "#000c06",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

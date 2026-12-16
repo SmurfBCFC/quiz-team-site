@@ -182,6 +182,29 @@ Astro maps files in `src/pages/` to routes:
   least two `https` sources, and that the round has 10 questions. Update the
   story count in `tests/news-quiz.spec.ts` if it changes.
 
+### Home-screen app settings
+
+The site can be added to a phone's home screen (Safari's "Add to Home
+Screen", Chrome's "Install app"). That comes from files in `public/` and tags
+in `src/layouts/Layout.astro`, not from any app store:
+
+- `public/manifest.webmanifest`: the app's name ("The Big Fact Hunt"), short
+  name under the icon ("Fact Hunt"), start page, full-screen
+  (`"display": "standalone"`) and colours. The colours are hex versions of
+  `--color-base-950`; update them if the theme changes.
+- `public/icons/`: `apple-touch-icon.png` (180px, used by iPhone) and
+  `icon-192.png` / `icon-512.png` (used by Android and the manifest). The
+  512px one doubles as the "maskable" icon, so keep its design inside the
+  middle 80%.
+- In the layout's `<head>`: links to both, the theme colour, and iPhone
+  settings. The status bar is translucent and the viewport uses
+  `viewport-fit=cover`, so `.safe-top` and the body padding in
+  `src/styles/global.css` keep content clear of the clock and notch.
+
+`tests/installable.spec.ts` checks the tags, the manifest and each icon's
+size. Changing the icon means replacing the three PNGs at the same sizes; an
+installed copy keeps its old icon until it is removed and added again.
+
 The Monopoly page uses the typed board data in `src/data/ukMonopolyBoard.ts`.
 Its small client-side script powers the colour filters and Quiz Mode; the rest
 of each page is rendered by Astro.
