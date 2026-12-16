@@ -72,7 +72,9 @@ results, so they check the same things however many real nights we've played.
 The project lives on GitHub at
 [github.com/SmurfBCFC/quiz-team-site](https://github.com/SmurfBCFC/quiz-team-site),
 and the site is hosted by [Vercel](https://vercel.com) at
-[quiz-team-site.vercel.app](https://quiz-team-site.vercel.app).
+[thebigfacthunt.com](https://thebigfacthunt.com). The domain is registered
+with Namecheap, whose DNS points it at Vercel; Vercel's own address for the
+site, quiz-team-site.vercel.app, still works too.
 
 A change, such as a new quiz night, goes live in four steps:
 
