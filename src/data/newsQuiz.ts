@@ -132,7 +132,7 @@ export const NEWS_WEEK: NewsWeek = {
       title: 'This Week’s News',
       questions: [
         q('Which German state now has the country’s first far-right-led government since the Second World War?', 'Saxony-Anhalt'),
-        q('Which party does Saxony-Anhalt’s new premier, Ulrich Siegmund, belong to?', 'Alternative für Deutschland (AfD)'),
+        q('Which party does Ulrich Siegmund, newly elected premier of a German state, belong to?', 'Alternative für Deutschland (AfD)'),
         q('Which country ordered two nationwide shutdowns this week, citing fuel shortages and a flu outbreak?', 'Iran'),
         q('Which South American president said a drone was aimed at his helicopter?', 'Abelardo de la Espriella, President of Colombia'),
         q('Which British construction-equipment maker had a £4 million defence contract paused over claims its machines reached Russia?', 'JCB'),
