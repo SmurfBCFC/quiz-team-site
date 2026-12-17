@@ -19,7 +19,7 @@ test.describe('David Essex quiz page', () => {
 
     await expect(answer).toBeHidden();
     await first.getByText('Show answer').click();
-    await expect(answer).toHaveText('Rock On');
+    await expect(answer).toHaveText('No. 5');
   });
 
   test('links from the round list to each round', async ({ page }) => {
